@@ -29,10 +29,10 @@ def _incidentFromRow(r: m.Incident) -> IncidentRecord:
     return IncidentRecord(
         incidentId=r.incidentId,
         title=r.title,
-        window={"start": r.windowStart, "end": r.windowEnd},  # type: ignore[arg-type]
+        window={"start": r.windowStart, "end": r.windowEnd},
         affectedServices=r.affectedServices,
-        severity=r.severity,  # type: ignore[arg-type]
-        status=r.status,  # type: ignore[arg-type]
+        severity=r.severity,
+        status=r.status,
         detectedAt=r.detectedAt,
         origin=r.origin,
         telemetryRef=r.telemetryRef,
@@ -320,7 +320,7 @@ class InvestigationRepository:
             )
         return InvestigationEvent(
             investigationId=investigationId, sequence=seq, kind=kind, summary=summary, data=data, timestamp=now
-        )  # type: ignore[arg-type]
+        )
 
     async def eventsAfter(self, investigationId: str, afterSequence: int, limit: int = 200) -> list[InvestigationEvent]:
         async with self.sessions() as s:
@@ -337,7 +337,7 @@ class InvestigationRepository:
                 InvestigationEvent(
                     investigationId=r.investigationId,
                     sequence=r.sequence,
-                    kind=r.kind,  # type: ignore[arg-type]
+                    kind=r.kind,
                     summary=r.summary,
                     data=r.data,
                     timestamp=r.timestamp,
@@ -448,7 +448,7 @@ class JobQueue:
                 )
                 .values(leaseExpiresAt=datetime.now(UTC) + timedelta(seconds=self.leaseSeconds))
             )
-            return res.rowcount == 1
+            return res.rowcount == 1  # type: ignore[attr-defined]
 
     async def finish(self, investigationId: str, workerId: str, status: str, error: str | None = None) -> None:
         async with self.sessions.begin() as s:

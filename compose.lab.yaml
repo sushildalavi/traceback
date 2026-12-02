@@ -1,0 +1,185 @@
+# Laboratory and telemetry stack. Independent of the core compose.yaml (own project, network, volumes).
+#   TRACEBACK_ENABLE_LAB_CONTROLS=true docker compose -f compose.lab.yaml --profile demo up -d --build
+#   ... --profile demo --profile observability   adds Grafana
+# Every published port is bound to 127.0.0.1.
+name: tracebackLab
+
+x-lab-service: &labService
+  image: traceback-lab:local
+  build:
+    context: .
+    dockerfile: lab/Dockerfile
+  profiles: [demo]
+  restart: "no"
+  environment: &labEnv
+    TRACEBACK_ENABLE_LAB_CONTROLS: ${TRACEBACK_ENABLE_LAB_CONTROLS:-false}
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    LAB_DATABASE_URL: postgresql://lab:lab@postgres:5432/lab
+    LAB_DB_POOL_MAX: "4"
+  read_only: true
+  tmpfs: [/tmp]
+
+services:
+  postgres:
+    image: postgres:16.10-alpine
+    profiles: [demo]
+    environment:
+      POSTGRES_DB: lab
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+    command: ["postgres", "-c", "max_connections=30", "-c", "shared_buffers=32MB", "-c", "fsync=off"]
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [labPgData:/var/lib/postgresql/data]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  otel-collector:
+    image: otel/opentelemetry-collector:0.139.0
+    profiles: [demo]
+    command: ["--config=/etc/otel/collector.yaml"]
+    volumes: ["./infrastructure/otel/collector.yaml:/etc/otel/collector.yaml:ro"]
+    ports: ["127.0.0.1:4318:4318"]
+    mem_limit: 128m
+    # distroless image: no shell or wget, so no container-level healthcheck; dependents wait for "started".
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    profiles: [demo]
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+      SPAN_STORAGE_TYPE: memory
+      MEMORY_MAX_TRACES: "10000"
+      GOMEMLIMIT: 500MiB  # collect before the cgroup limit kills the process (it was OOM-killed at 384m)
+    ports: ["127.0.0.1:16686:16686"]
+    mem_limit: 640m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:16686/ || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  loki:
+    image: grafana/loki:3.6.0
+    profiles: [demo]
+    user: "0:0"  # the named volume is created root-owned; local laboratory only
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    volumes:
+      - ./infrastructure/loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - labLokiData:/loki
+    ports: ["127.0.0.1:3100:3100"]
+    mem_limit: 512m
+    # distroless image: no shell or wget, so no container-level healthcheck (readiness is GET :3100/ready).
+
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    profiles: [demo]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=6h
+      - --storage.tsdb.path=/prometheus
+    volumes: ["./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:9090/-/ready || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  inventory:
+    <<: *labService
+    command: ["uvicorn", "lab.inventory.app:app", "--host", "0.0.0.0", "--port", "8082"]
+    ports: ["127.0.0.1:8082:8082"]
+    mem_limit: 192m
+    cpus: 0.5
+    depends_on:
+      postgres: { condition: service_healthy }
+      otel-collector: { condition: service_started }
+    healthcheck: &labHealth
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8082/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  payment:
+    <<: *labService
+    command: ["uvicorn", "lab.payment.app:app", "--host", "0.0.0.0", "--port", "8083"]
+    ports: ["127.0.0.1:8083:8083"]
+    mem_limit: 192m
+    cpus: 0.5
+    depends_on:
+      otel-collector: { condition: service_started }
+    healthcheck:
+      <<: *labHealth
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8083/health', timeout=2)"]
+
+  checkout:
+    <<: *labService
+    command: ["uvicorn", "lab.checkout.app:app", "--host", "0.0.0.0", "--port", "8081"]
+    ports: ["127.0.0.1:8081:8081"]
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      postgres: { condition: service_healthy }
+      inventory: { condition: service_healthy }
+      payment: { condition: service_healthy }
+    healthcheck:
+      <<: *labHealth
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8081/health', timeout=2)"]
+
+  gateway:
+    <<: *labService
+    command: ["uvicorn", "lab.gateway.app:app", "--host", "0.0.0.0", "--port", "8080"]
+    ports: ["127.0.0.1:8080:8080"]
+    mem_limit: 192m
+    cpus: 0.5
+    depends_on:
+      checkout: { condition: service_healthy }
+    healthcheck:
+      <<: *labHealth
+      test: ["CMD", "python", "-c", "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+
+  labControl:
+    <<: *labService
+    command: ["python", "-m", "lab.faultScenarios"]
+    environment:
+      <<: *labEnv
+      LAB_CONTROL_HOST: 0.0.0.0
+      LAB_GROUND_TRUTH_DIR: /groundTruth
+      GATEWAY_URL: http://gateway:8080
+      CHECKOUT_URL: http://checkout:8081
+      INVENTORY_URL: http://inventory:8082
+      PAYMENT_URL: http://payment:8083
+      PROMETHEUS_URL: http://127.0.0.1:9090
+      JAEGER_URL: http://127.0.0.1:16686
+      LOKI_URL: http://127.0.0.1:3100
+    ports: ["127.0.0.1:8090:8090"]
+    volumes: ["./artifacts/groundTruth:/groundTruth"]
+    read_only: false
+    mem_limit: 128m
+    depends_on:
+      gateway: { condition: service_healthy }
+
+  grafana:
+    image: grafana/grafana:12.2.1
+    profiles: [observability]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes: ["./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+volumes:
+  labPgData:
+  labLokiData:

@@ -20,7 +20,6 @@ from tracebackEngine.topology.graph import buildServiceGraph
 router = APIRouter(prefix="/api/v1", tags=["analysis"])
 Svc = Annotated[Services, Depends(services)]
 
-DETECTION_WINDOW = timedelta(minutes=15)
 MAX_CHART_POINTS = 240
 
 
@@ -117,11 +116,11 @@ async def trace(incidentId: str, traceId: str, svc: Svc) -> list[Span]:
 
 
 @router.post("/incidents/detect")
-async def detect(svc: Svc):
+async def detect(svc: Svc, minutes: int = Query(15, ge=3, le=60)):
     """Run detection over the last minutes of live telemetry and freeze each finding's telemetry so it
     stays investigable after backend retention expires."""
     end = utcNow()
-    window = TimeWindow(start=end - DETECTION_WINDOW, end=end)
+    window = TimeWindow(start=end - timedelta(minutes=minutes), end=end)
     source = openLiveSource(svc.settings)
     try:
         found = await detectIncidents(source, window)
@@ -170,7 +169,13 @@ async def overview(svc: Svc):
                 err = m.get("errorRate")
                 p95 = m.get("latencyP95Ms")
                 health.append(
-                    {"name": name, "health": _health(err, p95), "errorRate": err, "p95Ms": p95, "requestsPerSecond": rate}
+                    {
+                        "name": name,
+                        "health": _health(err, p95),
+                        "errorRate": err,
+                        "p95Ms": p95,
+                        "requestsPerSecond": rate,
+                    }
                 )
         return {
             "services": health,

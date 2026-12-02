@@ -63,9 +63,7 @@ export const api = {
   lab: {
     status: () => request<LabStatus>('/api/v1/lab/status'),
     start: (scenarioId: string) => post<unknown>(`/api/v1/lab/scenarios/${scenarioId}/start`),
-    stop: () => post<unknown>('/api/v1/lab/scenarios/stop'),
     reset: () => post<unknown>('/api/v1/lab/reset'),
-    traffic: (action: 'start' | 'stop', rps?: number) => post<unknown>(`/api/v1/lab/traffic/${action}`, rps ? { rps } : undefined),
   },
   evaluations: () => request<EvaluationRun[]>('/api/v1/evaluations'),
 }

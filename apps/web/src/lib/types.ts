@@ -164,8 +164,9 @@ export interface Overview {
   activeIncidents: number
 }
 
-export interface LabStatus { enabled: boolean; reachable: boolean; scenarios: LabScenario[]; activeScenario: string | null; traffic: { running: boolean; rps: number } | null; note: string | null }
-export interface LabScenario { id: string; title: string; description: string; kind: 'fault' | 'healthyLoad' | 'telemetryGap'; maxDurationSeconds: number }
+export interface LabRun { runId: string; scenarioId: string; phase: 'resetting' | 'baseline' | 'fault' | 'recovery' | 'done' | 'failed' | 'cancelled'; error: string | null }
+export interface LabScenario { id: string; title: string; description: string }
+export interface LabStatus { enabled: boolean; reachable: boolean; scenarios: LabScenario[]; run: LabRun | null; note: string | null }
 
 export interface EvaluationRun {
   runId: string

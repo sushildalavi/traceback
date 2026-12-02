@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from apps.api.deps import Services
 from apps.api.errors import installErrorHandlers
-from apps.api.routers import incidents, investigations
+from apps.api.routers import analysis, incidents, investigations, lab, results
 from apps.api.security import RateLimitMiddleware, SecurityHeadersMiddleware
 from tracebackEngine.persistence.database import createEngine, createSessionFactory
 from tracebackEngine.persistence.repositories import IncidentRepository, InvestigationRepository, JobQueue
@@ -62,6 +62,9 @@ def createApp(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(incidents.router)
     app.include_router(investigations.router)
+    app.include_router(analysis.router)
+    app.include_router(lab.router)
+    app.include_router(results.router)
     return app
 
 

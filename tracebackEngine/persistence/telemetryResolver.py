@@ -1,7 +1,7 @@
 """Maps an incident's telemetryRef to a TelemetrySource.
 
-  snapshot:<file>  frozen recorded telemetry under the artifact directory (survives retention expiry)
-  live             Prometheus + Jaeger + Loki composite (laboratory must be running)
+snapshot:<file>  frozen recorded telemetry under the artifact directory (survives retention expiry)
+live             Prometheus + Jaeger + Loki composite (laboratory must be running)
 """
 
 from __future__ import annotations

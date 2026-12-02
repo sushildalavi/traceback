@@ -13,9 +13,8 @@ import os
 import signal
 import socket
 
-from tracebackEngine.investigation.runner import investigate
-
 from tracebackEngine.inference.factory import buildProvider
+from tracebackEngine.investigation.runner import investigate
 from tracebackEngine.persistence.adapters import PgCheckpointStore, PgEventSink
 from tracebackEngine.persistence.database import createEngine, createSessionFactory
 from tracebackEngine.persistence.repositories import IncidentRepository, InvestigationRepository, JobQueue
@@ -59,7 +58,12 @@ class Worker:
                     continue
                 task = asyncio.create_task(self._process(investigationId))
                 running.add(task)
-                task.add_done_callback(lambda t: (running.discard(t), slots.release()))
+
+                def onDone(t: asyncio.Task, running: set = running, slots: asyncio.Semaphore = slots) -> None:
+                    running.discard(t)
+                    slots.release()
+
+                task.add_done_callback(onDone)
             # Graceful shutdown: give in-flight investigations a grace period, then cancel them. A
             # cancelled task releases its job; the next worker resumes from the last checkpoint.
             if running:

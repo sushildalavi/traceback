@@ -14,7 +14,9 @@ pytestmark = pytest.mark.integration
 
 @pytest.fixture(scope="session")
 def databaseUrl() -> str:
-    return os.environ.get("TRACEBACK_TEST_DATABASE_URL", Settings().databaseUrl)
+    # Tests TRUNCATE tables, so they must never share the application's database.
+    default = Settings().databaseUrl.rsplit("/", 1)[0] + "/traceback_test"
+    return os.environ.get("TRACEBACK_TEST_DATABASE_URL", default)
 
 
 @pytest.fixture(scope="session", autouse=True)
