@@ -58,8 +58,10 @@ class MockProvider:
             raise LlmError("mock script exhausted")
         if isinstance(item, Exception):
             raise item
-        raw = item if isinstance(item, str) else (
-            item.model_dump_json() if isinstance(item, BaseModel) else json.dumps(item)
+        raw = (
+            item
+            if isinstance(item, str)
+            else (item.model_dump_json() if isinstance(item, BaseModel) else json.dumps(item))
         )
         usage = LlmUsage(promptTokens=estimateTokens(system + user), generatedTokens=estimateTokens(raw))
         try:

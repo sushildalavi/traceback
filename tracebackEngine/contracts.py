@@ -80,7 +80,7 @@ class InMemoryEventSink:
         event = InvestigationEvent(
             investigationId=self.investigationId,
             sequence=len(self.events) + 1,
-            kind=kind,  # type: ignore[arg-type]
+            kind=kind,
             summary=summary,
             data=data or {},
         )

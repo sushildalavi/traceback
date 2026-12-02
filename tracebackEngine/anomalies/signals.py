@@ -31,7 +31,9 @@ async def fetchSpansBalanced(source: TelemetrySource, window: TimeWindow, limit:
     return list(out.values())
 
 
-async def fetchLogsBalanced(source: TelemetrySource, window: TimeWindow, limit: int, chunks: int = 4) -> list[LogRecord]:
+async def fetchLogsBalanced(
+    source: TelemetrySource, window: TimeWindow, limit: int, chunks: int = 4
+) -> list[LogRecord]:
     step = window.durationSeconds / chunks
     out: list[LogRecord] = []
     for i in range(chunks):

@@ -26,6 +26,7 @@ from tracebackEngine.schemas import (
 from tracebackEngine.telemetry import TelemetryError
 
 _SEVERITY = {"DEBUG": 0, "INFO": 1, "WARN": 2, "WARNING": 2, "ERROR": 3, "CRITICAL": 4, "FATAL": 4}
+PAGE_SIZE = 4000  # below Loki's default max_entries_limit_per_query of 5000
 _RESERVED = {"ts", "level", "message", "trace_id", "service"}
 
 
@@ -66,16 +67,24 @@ class LokiSource:
         return sorted(str(v) for v in data if v)
 
     async def _query(self, query: str, window: TimeWindow, limit: int) -> list[tuple[dict[str, str], float, str]]:
+        """Forward-paginated query_range; Loki caps one response at `max_entries_limit_per_query`."""
+        entries: list[tuple[dict[str, str], float, str]] = []
+        startNs, endNs = int(window.startEpoch * 1e9), int(window.endEpoch * 1e9)
+        while len(entries) < limit and startNs <= endNs:
+            pageSize = min(limit - len(entries), PAGE_SIZE)
+            page = await self._page(query, startNs, endNs, pageSize)
+            entries.extend(page)
+            if len(page) < pageSize:
+                break
+            lastNs = int(max(ts for _, ts, _ in page) * 1e9)
+            startNs = lastNs + 1 if lastNs >= startNs else startNs + 1
+        return entries[:limit]
+
+    async def _page(self, query: str, startNs: int, endNs: int, limit: int) -> list[tuple[dict[str, str], float, str]]:
         payload = asDict(
             await self._http.getJson(
                 "/loki/api/v1/query_range",
-                {
-                    "query": query,
-                    "start": int(window.startEpoch * 1e9),
-                    "end": int(window.endEpoch * 1e9),
-                    "limit": limit,
-                    "direction": "forward",
-                },
+                {"query": query, "start": startNs, "end": endNs, "limit": limit, "direction": "forward"},
             ),
             "query_range",
         )
@@ -98,7 +107,8 @@ class LokiSource:
                     continue
                 if math.isfinite(ts):
                     entries.append((labels, ts, line))
-        return entries
+        entries.sort(key=lambda e: e[1])
+        return entries[:limit]
 
     def _record(self, labels: dict[str, str], ts: float, line: str) -> LogRecord | None:
         service = labels.get(self.serviceLabel)

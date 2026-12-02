@@ -39,10 +39,7 @@ def _severity(anomalies: list[ServiceAnomaly]) -> Severity:
 
 
 def _symptomText(a: SeriesAssessment) -> str:
-    return (
-        f"{a.service}: {a.metric} {a.baselineMedian:.4g} -> {a.runMedian:.4g} "
-        f"(robust z {a.score:.1f}, {a.category})"
-    )
+    return f"{a.service}: {a.metric} {a.baselineMedian:.4g} -> {a.runMedian:.4g} (robust z {a.score:.1f}, {a.category})"
 
 
 async def detectIncidents(
@@ -113,4 +110,3 @@ async def detectIncidents(
             )
         )
     return incidents
-

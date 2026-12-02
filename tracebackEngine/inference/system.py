@@ -18,7 +18,9 @@ def freeMemoryGb() -> float | None:
                     digits = "".join(c for c in v if c.isdigit())
                     if digits:
                         pages[k.strip()] = int(digits)
-            usable = sum(pages.get(k, 0) for k in ("Pages free", "Pages inactive", "Pages speculative", "Pages purgeable"))
+            usable = sum(
+                pages.get(k, 0) for k in ("Pages free", "Pages inactive", "Pages speculative", "Pages purgeable")
+            )
             return usable * page / 1024**3
         meminfo = Path("/proc/meminfo")
         if meminfo.exists():

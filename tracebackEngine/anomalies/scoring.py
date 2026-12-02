@@ -119,7 +119,9 @@ def assessSeries(
     result.onset = float(tt[start])
     result.end = float(tt[runIdx[-1]])
     if config.useChangePoints:
-        result.changePointTime = _refineOnset(t[inBaseline | inTest], v[inBaseline | inTest], stats, result.onset, config)
+        result.changePointTime = _refineOnset(
+            t[inBaseline | inTest], v[inBaseline | inTest], stats, result.onset, config
+        )
         if result.changePointTime is not None:
             result.onset = result.changePointTime
     return result

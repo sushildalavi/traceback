@@ -60,7 +60,9 @@ def evidenceFor(
     attributes: dict[str, Any] | None = None,
     derivedFrom: list[str] | None = None,
 ) -> EvidenceRecord:
-    text = observation if len(observation) <= MAX_OBSERVATION_CHARS else observation[: MAX_OBSERVATION_CHARS - 3] + "..."
+    text = (
+        observation if len(observation) <= MAX_OBSERVATION_CHARS else observation[: MAX_OBSERVATION_CHARS - 3] + "..."
+    )
     incidentId = ws.incident.incidentId
     return EvidenceRecord(
         evidenceId=makeEvidenceId(incidentId, sourceType.value, service, locator, text),
@@ -153,7 +155,10 @@ class ToolRegistry:
             output, evidence = await asyncio.wait_for(tool.run(ws, parsed), timeout=tool.timeoutSeconds)
         except TimeoutError:
             return ToolResult(
-                tool=name, arguments=arguments, status=ActionStatus.timedOut, durationMs=elapsed(),
+                tool=name,
+                arguments=arguments,
+                status=ActionStatus.timedOut,
+                durationMs=elapsed(),
                 error=f"{name} exceeded {tool.timeoutSeconds:.0f}s",
             )
         except ToolRejection as exc:

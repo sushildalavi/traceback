@@ -89,7 +89,11 @@ class Workspace:
             logAnalysis = analyzeLogs(baseLogs, logs, inc, baseline)
 
         limitations = list(availability.notes)
-        for kind, present in (("metrics", availability.metrics), ("traces", availability.traces), ("logs", availability.logs)):
+        for kind, present in (
+            ("metrics", availability.metrics),
+            ("traces", availability.traces),
+            ("logs", availability.logs),
+        ):
             if not present:
                 limitations.append(f"no {kind} available")
         if not any(a.baselinePoints >= cfg.detection.minBaselinePoints for a in assessments):
@@ -109,9 +113,7 @@ class Workspace:
             graph=graph,
             logs=logs,
             logAnalysis=logAnalysis,
-            changes=await source.getChangeEvents(
-                TimeWindow.fromEpoch(inc.startEpoch - 3600.0, inc.endEpoch)
-            ),
+            changes=await source.getChangeEvents(TimeWindow.fromEpoch(inc.startEpoch - 3600.0, inc.endEpoch)),
             repoRoot=repoRoot,
             limitations=limitations,
         )

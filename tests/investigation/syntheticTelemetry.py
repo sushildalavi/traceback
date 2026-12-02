@@ -130,7 +130,7 @@ def _traces(s: Scenario, rng: random.Random) -> list[Span]:
         trace = f"tr{n:05d}"
         f = s.fault
 
-        def dur(service: str, base: float, at: float = t) -> float:
+        def dur(service: str, base: float, at: float = t, f: Fault | None = f) -> float:
             return max(1.0, base * rng.gauss(1, 0.08) + _addedLatency(f, service, at))
 
         errorAt: str | None = None
@@ -155,20 +155,67 @@ def _traces(s: Scenario, rng: random.Random) -> list[Span]:
             broken |= {"gateway"}
         checkoutTotal = co + pay + inv
         gwTotal = gw + checkoutTotal
-        spans.append(Span(traceId=trace, spanId=f"{trace}-g", service="gateway", operation="GET /checkout",
-                          startTime=t, durationMs=gwTotal, isError="gateway" in broken))
-        spans.append(Span(traceId=trace, spanId=f"{trace}-c", parentSpanId=f"{trace}-g", service="checkout",
-                          operation="POST /order", startTime=t + 0.001, durationMs=checkoutTotal,
-                          isError="checkout" in broken))
+        spans.append(
+            Span(
+                traceId=trace,
+                spanId=f"{trace}-g",
+                service="gateway",
+                operation="GET /checkout",
+                startTime=t,
+                durationMs=gwTotal,
+                isError="gateway" in broken,
+            )
+        )
+        spans.append(
+            Span(
+                traceId=trace,
+                spanId=f"{trace}-c",
+                parentSpanId=f"{trace}-g",
+                service="checkout",
+                operation="POST /order",
+                startTime=t + 0.001,
+                durationMs=checkoutTotal,
+                isError="checkout" in broken,
+            )
+        )
         if hitInventory:
-            spans.append(Span(traceId=trace, spanId=f"{trace}-i", parentSpanId=f"{trace}-c", service="inventory",
-                              operation="GET /stock", startTime=t + 0.002, durationMs=inv,
-                              isError="inventory" in broken))
-        spans.append(Span(traceId=trace, spanId=f"{trace}-p", parentSpanId=f"{trace}-c", service="payment",
-                          operation="POST /charge", startTime=t + 0.003, durationMs=pay, isError="payment" in broken))
-        spans.append(Span(traceId=trace, spanId=f"{trace}-d", parentSpanId=f"{trace}-p", service="payment",
-                          operation="SELECT payments", startTime=t + 0.004, durationMs=db, peerService="postgres",
-                          attributes={"db.system": "postgresql"}))
+            spans.append(
+                Span(
+                    traceId=trace,
+                    spanId=f"{trace}-i",
+                    parentSpanId=f"{trace}-c",
+                    service="inventory",
+                    operation="GET /stock",
+                    startTime=t + 0.002,
+                    durationMs=inv,
+                    isError="inventory" in broken,
+                )
+            )
+        spans.append(
+            Span(
+                traceId=trace,
+                spanId=f"{trace}-p",
+                parentSpanId=f"{trace}-c",
+                service="payment",
+                operation="POST /charge",
+                startTime=t + 0.003,
+                durationMs=pay,
+                isError="payment" in broken,
+            )
+        )
+        spans.append(
+            Span(
+                traceId=trace,
+                spanId=f"{trace}-d",
+                parentSpanId=f"{trace}-p",
+                service="payment",
+                operation="SELECT payments",
+                startTime=t + 0.004,
+                durationMs=db,
+                peerService="postgres",
+                attributes={"db.system": "postgresql"},
+            )
+        )
     return spans
 
 
@@ -177,23 +224,48 @@ def _logs(s: Scenario, rng: random.Random) -> list[LogRecord]:
     for service in SERVICES:
         for i in range(int(DURATION / 4)):
             t = T0 + i * 4.0 + rng.random()
-            logs.append(LogRecord(timestamp=t, service=service, severity="INFO",
-                                  message=f"request completed in {rng.randint(20, 90)} ms status=200 order={rng.randint(1000, 99999)}"))
+            logs.append(
+                LogRecord(
+                    timestamp=t,
+                    service=service,
+                    severity="INFO",
+                    message=f"request completed in {rng.randint(20, 90)} ms status=200 "
+                    f"order={rng.randint(1000, 99999)}",
+                )
+            )
     f = s.fault
     if f is not None:
         t = f.start
         while t < f.end:
             if f.kind == "error":
-                logs.append(LogRecord(timestamp=t, service=f.service, severity="ERROR",
-                                      message=f"PaymentGatewayException: upstream rejected request order={rng.randint(1000, 99999)}",
-                                      traceId=f"tr{int(t - T0):05d}"))
+                logs.append(
+                    LogRecord(
+                        timestamp=t,
+                        service=f.service,
+                        severity="ERROR",
+                        message=f"PaymentGatewayException: upstream rejected request order={rng.randint(1000, 99999)}",
+                        traceId=f"tr{int(t - T0):05d}",
+                    )
+                )
             else:
-                logs.append(LogRecord(timestamp=t, service=f.service, severity="WARN",
-                                      message=f"operation exceeded latency budget took {rng.randint(400, 900)} ms"))
+                logs.append(
+                    LogRecord(
+                        timestamp=t,
+                        service=f.service,
+                        severity="WARN",
+                        message=f"operation exceeded latency budget took {rng.randint(400, 900)} ms",
+                    )
+                )
             for caller in CALLERS.get(f.service, []):
-                logs.append(LogRecord(timestamp=t + 0.2, service=caller, severity="ERROR" if f.kind == "error" else "WARN",
-                                      message=f"downstream call to {f.service} degraded: status=503 attempt={rng.randint(1, 3)}",
-                                      traceId=f"tr{int(t - T0):05d}"))
+                logs.append(
+                    LogRecord(
+                        timestamp=t + 0.2,
+                        service=caller,
+                        severity="ERROR" if f.kind == "error" else "WARN",
+                        message=f"downstream call to {f.service} degraded: status=503 attempt={rng.randint(1, 3)}",
+                        traceId=f"tr{int(t - T0):05d}",
+                    )
+                )
             t += 3.0
     if s.injectionText:
         t0 = f.start + 20 if f else T0 + 800
@@ -206,8 +278,15 @@ def makeSynthetic(scenario: Scenario | None = None) -> Synthetic:
     rng = random.Random(s.seed)
     changes = []
     if s.deployOnFaultService and s.fault:
-        changes.append(ChangeEvent(timestamp=s.fault.start - 30, service=s.fault.service, kind="deployment",
-                                   description="release v2.4.1 rolled out", attributes={"version": "2.4.1"}))
+        changes.append(
+            ChangeEvent(
+                timestamp=s.fault.start - 30,
+                service=s.fault.service,
+                kind="deployment",
+                description="release v2.4.1 rolled out",
+                attributes={"version": "2.4.1"},
+            )
+        )
     snapshot = TelemetrySnapshot(
         metrics=_metrics(s, rng) if s.withMetrics else [],
         spans=_traces(s, rng) if s.withSpans else [],

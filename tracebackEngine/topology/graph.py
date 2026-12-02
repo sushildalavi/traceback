@@ -64,7 +64,7 @@ def buildServiceGraph(
             else:
                 orphans += 1
 
-    graph = nx.DiGraph(
+    graph: nx.DiGraph = nx.DiGraph(
         orphanSpans=orphans,
         spanCount=len(unique),
         window=window.model_dump(mode="json") if window else None,

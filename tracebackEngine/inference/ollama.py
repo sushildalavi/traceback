@@ -50,7 +50,13 @@ class OllamaProvider:
             contextTokens=settings.contextTokens,
         )
 
-    async def _request(self, method: str, path: str, timeout: float, **kwargs: Any) -> httpx.Response:
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        timeout: float,  # noqa: ASYNC109 - passed to httpx per request
+        **kwargs: Any,
+    ) -> httpx.Response:
         attempt = 0
         while True:
             try:
@@ -70,7 +76,7 @@ class OllamaProvider:
             await self._sleep(self._backoff * (2**attempt))
             attempt += 1
 
-    async def _ensureReady(self, timeout: float) -> None:
+    async def _ensureReady(self, timeout: float) -> None:  # noqa: ASYNC109
         if self._ready:
             return
         tags = await self._request("GET", "/api/tags", timeout=min(timeout, 10.0))
