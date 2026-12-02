@@ -93,7 +93,9 @@ class RecordedTelemetrySource:
         for m in self._metrics:
             if (service and m.service != service) or (metrics and m.metric not in metrics):
                 continue
-            pairs = [(t, v) for t, v in zip(m.timestamps, m.values, strict=True) if window.startEpoch <= t <= window.endEpoch]
+            pairs = [
+                (t, v) for t, v in zip(m.timestamps, m.values, strict=True) if window.startEpoch <= t <= window.endEpoch
+            ]
             if pairs:
                 out.append(m.model_copy(update={"timestamps": [p[0] for p in pairs], "values": [p[1] for p in pairs]}))
         return out

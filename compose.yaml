@@ -1,0 +1,83 @@
+name: traceback
+
+# Core: web + api + worker + postgres. Lab and telemetry stack live in compose.lab.yaml
+# (separate project name) so tearing one down never touches the other's volumes.
+services:
+  postgres:
+    image: postgres:17.2-alpine
+    profiles: ["core", "demo", "dev", "evaluation"]
+    environment:
+      POSTGRES_USER: traceback
+      POSTGRES_PASSWORD: ${TRACEBACK_POSTGRES_PASSWORD:-traceback}
+      POSTGRES_DB: traceback
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - tracebackPg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traceback -d traceback"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits: { memory: 512M }
+    stop_grace_period: 20s
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    profiles: ["core", "demo", "evaluation"]
+    environment: &appEnv
+      TRACEBACK_DATABASE_URL: postgresql+psycopg://traceback:${TRACEBACK_POSTGRES_PASSWORD:-traceback}@postgres:5432/traceback
+      TRACEBACK_LLM_BASE_URL: http://host.docker.internal:11434
+      TRACEBACK_PROMETHEUS_URL: http://host.docker.internal:9090
+      TRACEBACK_JAEGER_URL: http://host.docker.internal:16686
+      TRACEBACK_LOKI_URL: http://host.docker.internal:3100
+      TRACEBACK_LAB_CONTROL_URL: http://host.docker.internal:8090
+      TRACEBACK_ENABLE_LAB_CONTROLS: ${TRACEBACK_ENABLE_LAB_CONTROLS:-false}
+      TRACEBACK_CORS_ORIGINS: '["http://localhost:5173","http://localhost:3000"]'
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - tracebackArtifacts:/app/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits: { memory: 768M }
+    stop_grace_period: 20s
+
+  worker:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    profiles: ["core", "demo", "evaluation"]
+    command: ["python", "-m", "apps.worker.main"]
+    environment: *appEnv
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    volumes:
+      - tracebackArtifacts:/app/artifacts
+    deploy:
+      resources:
+        limits: { memory: 1G }
+    stop_grace_period: 60s
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    profiles: ["core", "demo"]
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:3000:8080"
+    deploy:
+      resources:
+        limits: { memory: 128M }
+
+volumes:
+  tracebackPg:
+  tracebackArtifacts:

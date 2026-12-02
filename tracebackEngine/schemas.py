@@ -411,6 +411,5 @@ class IncidentReport(Model):
     sourceReferences: list[SourceReference]
     generatedAt: datetime = Field(default_factory=utcNow)
     advisoryNotice: str = (
-        "Recommendations are advisory. Traceback never changes configuration, restarts "
-        "services or deploys code."
+        "Recommendations are advisory. Traceback never changes configuration, restarts services or deploys code."
     )
