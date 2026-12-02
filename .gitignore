@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.egg-info/
+.DS_Store
+# Downloaded benchmark data and generated artifacts; never committed
+evaluations/datasets/raw/
+evaluations/datasets/prepared/
+artifacts/
+lab/groundTruth/
+playwright-report/
+test-results/
+coverage/
+*.log

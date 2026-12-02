@@ -1,0 +1,81 @@
+[project]
+name = "traceback-rca"
+version = "0.1.0"
+description = "AI-powered incident investigation engine: from production failure to evidence-backed root cause."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.6,<3",
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.32,<1",
+  "sqlalchemy[asyncio]>=2.0.36,<3",
+  "psycopg[binary,pool]>=3.2,<4",
+  "alembic>=1.14,<2",
+  "httpx>=0.27,<1",
+  "numpy>=2.1,<3",
+  "pandas>=2.2,<3",
+  "scipy>=1.14,<2",
+  "scikit-learn>=1.5,<2",
+  "ruptures>=1.1.9,<2",
+  "networkx>=3.4,<4",
+  "drain3>=0.9.11,<1",
+  "pyarrow>=18,<25",
+]
+
+[project.optional-dependencies]
+# Sentence Transformers pulls in PyTorch; kept optional so CI and API images stay small.
+embeddings = ["sentence-transformers>=3.3,<6"]
+lab = [
+  "opentelemetry-api>=1.28,<2",
+  "opentelemetry-sdk>=1.28,<2",
+  "opentelemetry-exporter-otlp-proto-http>=1.28,<2",
+  "opentelemetry-instrumentation-fastapi>=0.49b0",
+  "opentelemetry-instrumentation-httpx>=0.49b0",
+  "opentelemetry-instrumentation-psycopg>=0.49b0",
+  "prometheus-client>=0.21,<1",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3,<10",
+  "pytest-asyncio>=0.24,<2",
+  "hypothesis>=6.120,<7",
+  "ruff>=0.8,<1",
+  "mypy>=1.13,<3",
+  "locust>=2.32,<3",
+  "pandas-stubs",
+  "types-networkx",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tracebackEngine", "apps", "lab", "evaluations"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+  "integration: needs PostgreSQL (DATABASE_URL) or other local services",
+  "faultInjection: needs the running laboratory",
+  "localModel: needs a running Ollama server",
+]
+addopts = "-m 'not integration and not faultInjection and not localModel'"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
