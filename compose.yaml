@@ -60,7 +60,7 @@ services:
     environment: *appEnv
     extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
-      postgres: { condition: service_healthy }
+      api: { condition: service_healthy }  # api applies migrations on start
     volumes:
       - tracebackArtifacts:/app/artifacts
     deploy:
@@ -71,7 +71,8 @@ services:
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile }
     profiles: ["core", "demo"]
-    depends_on: [api]
+    depends_on:
+      api: { condition: service_healthy }
     ports:
       - "127.0.0.1:3000:8080"
     deploy:
