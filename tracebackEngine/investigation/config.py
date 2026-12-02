@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from tracebackEngine.diagnosticTools.workspace import WorkspaceConfig
 from tracebackEngine.schemas import Model
@@ -30,6 +30,9 @@ class EngineConfig(Model):
     allowAbstain: bool = True  # False = always return the best explanation
     semanticContext: bool = False  # embedding-based context selection when sentence-transformers is installed
 
+    ranker: Literal["heuristic", "learned"] = "heuristic"
+    learnedRankerPath: str | None = None  # JSON from LearnedRanker.save; required when ranker == "learned"
+
     weights: dict[str, float] = Field(default_factory=lambda: dict(DEFAULT_WEIGHTS))
     workspace: WorkspaceConfig = Field(default_factory=WorkspaceConfig)
     maxHypotheses: int = 4
@@ -41,3 +44,9 @@ class EngineConfig(Model):
     llmTimeoutSeconds: float = 120.0
     repoRoot: str | None = None
     calibrator: Any = Field(default=None, exclude=True)  # fitted LogisticCalibrator, optional
+
+    @model_validator(mode="after")
+    def _learnedNeedsPath(self) -> EngineConfig:
+        if self.ranker == "learned" and not self.learnedRankerPath:
+            raise ValueError("ranker='learned' requires learnedRankerPath")
+        return self

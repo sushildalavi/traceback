@@ -37,6 +37,7 @@ from tracebackEngine.investigation.hypotheses import (
     transition,
     transitionPath,
 )
+from tracebackEngine.investigation.learnedRanker import LearnedRanker, caseFeatures
 from tracebackEngine.investigation.llmSchemas import (
     ConclusionResponse,
     HypothesesResponse,
@@ -127,6 +128,25 @@ class _Investigation:
         if self.cfg.repoRoot is None:
             drop.append("inspectSourceCode")
         return defaultRegistry().without(*drop)
+
+    def _learned(self) -> bool:
+        return self.cfg.ranker == "learned"
+
+    def _baseRank(self, ws: Workspace) -> list[CandidateScore]:
+        if not self._learned():
+            return rankCandidates(ws, self.cfg.weights, self.cfg.useGraph)
+        assert self.cfg.learnedRankerPath is not None
+        return LearnedRanker.load(Path(self.cfg.learnedRankerPath)).rank(caseFeatures(ws, self.cfg.useGraph))
+
+    def _margin(self, top: float, rivals: list[float], everyScore: list[float]) -> float:
+        """Relative lead of `top` over the best rival, in [0, 1]. Heuristic scores are positive so the lead is
+        relative to the score itself; learned scores can be negative so it is relative to the score spread."""
+        if not rivals:
+            return 1.0
+        if self._learned():
+            spread = max(everyScore) - min(everyScore)
+            return max(0.0, min(1.0, (top - max(rivals)) / spread)) if spread > 0 else 0.0
+        return max(0.0, min(1.0, (top - max(rivals)) / top)) if top > 0 else 0.0
 
     # ------------------------------------------------------------------ plumbing
 
@@ -238,14 +258,14 @@ class _Investigation:
             await self._checkCancelled()
 
             await self._stage(InvestigationStage.ranking)
-            self.baseRanking = rankCandidates(self.ws, self.cfg.weights, self.cfg.useGraph)
+            self.baseRanking = self._baseRank(self.ws)
             self.state.ranking = adjustForEvidence(self.baseRanking, self.state.hypotheses)
             await self._emit(
                 "ranking",
                 f"Ranked {len(self.state.ranking)} candidate service(s)",
                 {"top": [c.service for c in self.state.ranking[:5]]},
             )
-            if not self.state.ranking or self.state.ranking[0].score <= 0:
+            if not self.state.ranking or (not self._learned() and self.state.ranking[0].score <= 0):
                 return await self._finish(
                     self._abstain(
                         "No service shows an anomaly signal strong enough to investigate.", self._missingFromWorkspace()
@@ -360,13 +380,14 @@ class _Investigation:
             await self._record(result, "Initial evidence collection")
             await self._save()
 
-    async def _runTool(self, step: StepResponse) -> None:
+    async def _runTool(self, step: StepResponse) -> str:
+        """Returns "executed", "duplicate" or "rejected"."""
         assert self.ws is not None
         arguments = {k: v for k, v in step.arguments.items()}
         parsed, problem = self.registry.validate(step.tool, arguments)
         if parsed is None:
             await self._reject(step, problem or "invalid request")
-            return
+            return "rejected"
         canonical = json.dumps(parsed.model_dump(), sort_keys=True, default=str)
         if any(
             a.tool == step.tool
@@ -375,7 +396,7 @@ class _Investigation:
             if a.status == ActionStatus.succeeded or a.status == ActionStatus.failed
         ):
             await self._reject(step, f"duplicate call: {step.tool} was already executed with identical arguments")
-            return
+            return "duplicate"
         self.guard.checkTool()
         self.state.usage.toolCalls += 1
         await self._emit("action", f"Calling {step.tool}: {_clip(step.justification, 160)}", {"tool": step.tool})
@@ -385,6 +406,36 @@ class _Investigation:
         self.feedback = action.error if result.status != ActionStatus.succeeded else None
         await self._applyEvidence(action.evidenceIds, {})
         await self._save()
+        return "executed"
+
+    def _untriedCalls(self, limit: int = 8) -> list[str]:
+        """Concrete calls not yet made, derived from the hypotheses' services and their anomalous metrics."""
+        assert self.ws is not None
+        done = set(self._executedCalls())
+        out: list[str] = []
+        ranked = sorted(self.state.hypotheses, key=lambda h: -h.score)
+        for h in ranked:
+            if h.status == HypothesisStatus.contradicted:
+                continue
+            candidates: list[tuple[str, dict[str, Any]]] = [("getServiceMetrics", {"service": h.service})]
+            metrics = sorted(self.ws.assessmentsFor(h.service), key=lambda a: -a.score)
+            if metrics:
+                candidates.append(("compareTimeWindows", {"service": h.service, "metric": metrics[0].metric}))
+            candidates += [
+                ("getAnomalousMetrics", {"service": h.service}),
+                ("getServiceDependencies", {"service": h.service}),
+                ("searchLogTemplates", {"service": h.service}),
+                ("getDeploymentHistory", {"service": h.service}),
+                ("getServiceConfiguration", {"service": h.service}),
+            ]
+            for tool, args in candidates:
+                parsed, _ = self.registry.validate(tool, args)
+                if parsed is None:
+                    continue
+                text = f"{tool}({json.dumps(parsed.model_dump(), sort_keys=True, default=str)})"
+                if text not in done and text not in out:
+                    out.append(text)
+        return out[:limit]
 
     async def _reject(self, step: StepResponse, reason: str) -> None:
         self.feedback = reason
@@ -500,12 +551,15 @@ class _Investigation:
         if top.status != HypothesisStatus.supported or top.contradictingEvidenceIds:
             return False
         rivals = [c.score for c in self.state.ranking if c.service != top.service]
-        margin = (top.score - max(rivals)) / top.score if rivals and top.score > 0 else 1.0
+        everyScore = [c.score for c in self.state.ranking]
+        margin = self._margin(top.score, rivals, everyScore) if rivals and (top.score > 0 or self._learned()) else 1.0
         return margin >= self.cfg.sufficiencyMargin
 
     async def _loop(self) -> None:
         await self._stage(InvestigationStage.investigating)
         rejections = sum(a.status == ActionStatus.rejected for a in self.state.actions)
+        consecutiveDuplicates = 0
+        untried: list[str] | None = None
         while True:
             await self._checkCancelled()
             if rejections >= self.cfg.maxRejections:
@@ -529,6 +583,7 @@ class _Investigation:
                 0,
                 self.feedback,
                 self._executedCalls(),
+                untried,
             )
             user = prompts.stepPrompt(
                 self.incident,
@@ -539,16 +594,27 @@ class _Investigation:
                 self.budget.maxToolCalls - self.state.usage.toolCalls,
                 self.feedback,
                 self._executedCalls(),
+                untried,
             )
             self.feedback = None
+            untried = None
             result = await self._ask(prompts.SYSTEM, user, StepResponse, "next step")
             step: StepResponse = result.parsed
             await self._applyAssessments(step)
             if step.action == "conclude":
                 return
             before = sum(a.status == ActionStatus.rejected for a in self.state.actions)
-            await self._runTool(step)
+            outcome = await self._runTool(step)
             rejections += sum(a.status == ActionStatus.rejected for a in self.state.actions) - before
+            if outcome != "duplicate":
+                consecutiveDuplicates = 0
+                continue
+            consecutiveDuplicates += 1
+            if consecutiveDuplicates >= 2:
+                await self._emit("warning", "Stopping: the model repeated an already-executed call twice in a row")
+                return
+            # One corrective re-prompt that names what was already run and what is still untried.
+            untried = self._untriedCalls()
 
     async def _applyAssessments(self, step: StepResponse) -> None:
         relations: dict[str, dict[str, str]] = {}
@@ -749,8 +815,8 @@ class _Investigation:
         mine = next((c for c in self.state.ranking if c.service == selected.service), None)
         others = [c.score for c in self.state.ranking if c.service != selected.service]
         margin = 0.0
-        if mine and mine.score > 0:
-            margin = max(0.0, min(1.0, (mine.score - max(others, default=0.0)) / mine.score))
+        if mine and (mine.score > 0 or self._learned()):
+            margin = self._margin(mine.score, others, scores) if others else 1.0
         onsets = self.ws.serviceOnsets()
         if selected.service in onsets:
             gap = onsets[selected.service] - min(onsets.values())

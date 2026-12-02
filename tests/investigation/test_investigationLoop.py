@@ -456,3 +456,77 @@ async def test_stepPromptListsExecutedCallsAndStopsRepeats(paymentError):
     assert "already executed" in stepPrompts[0] and 'getFailedTraces({"limit": 5, "service": null})' in stepPrompts[0]
     assert 'getServiceMetrics({"metrics": null, "service": "checkout"})' in stepPrompts[1]
     assert "getServiceMetrics" not in stepPrompts[0].split("already executed")[1].split("Tool calls remaining")[0]
+
+
+async def test_engineUsesLearnedRankerAndDiagnoses(paymentError, tmp_path):
+    from tracebackEngine.investigation.learnedRanker import FEATURE_NAMES, LearnedRanker
+
+    coefficients = {n: 0.0 for n in FEATURE_NAMES}
+    coefficients.update(anomalySeverity=-0.5, errorPropagation=3.0, reachability=1.0, contradictions=-2.0)
+    path = tmp_path / "ranker.json"
+    LearnedRanker(coefficients, intercept=-1.0, trainedCases=20, regularization=1.0).save(path)
+    cfg = EngineConfig(ranker="learned", learnedRankerPath=str(path))
+    model = ScriptedModel("payment", ["payment", "checkout"], [("getServiceMetrics", {"service": "checkout"})])
+    state, _, _ = await run(paymentError, MockProvider(handler=model), config=cfg)
+    assert state.diagnosis.rootCauseService == "payment"
+    assert "(learned)" in " ".join(state.diagnosis.ranking[0].rationale)
+    assert state.diagnosis.ranking[0].service == "payment"
+
+
+def _pickUntried(user):
+    import re
+
+    m = re.search(r"Calls not yet tried that you may choose from:\n- (\w+)\((\{.*\})\)", user)
+    return (m.group(1), json.loads(m.group(2))) if m else None
+
+
+async def test_duplicateTriggersOneReplanWithUntriedListThenRecovers(paymentError):
+    inner = ScriptedModel("payment", ["payment"])
+    seen = {"n": 0, "prompts": []}
+
+    def handler(system, user, model):
+        if model is not StepResponse:
+            return inner(system, user, model)
+        seen["n"] += 1
+        seen["prompts"].append(user)
+        if seen["n"] == 1 or seen["n"] == 2:
+            return StepResponse(
+                action="callTool", tool="getServiceMetrics", arguments={"service": "checkout"}, justification="x"
+            )
+        picked = _pickUntried(user)
+        assert picked is not None, "re-prompt must list untried calls"
+        return StepResponse(action="callTool", tool=picked[0], arguments=picked[1], justification="untried")
+
+    state, _, _ = await run(paymentError, MockProvider(handler=handler), config=EngineConfig(minToolCallsBeforeStop=2))
+    rejected = [a for a in state.actions if a.status == ActionStatus.rejected]
+    assert len(rejected) == 1 and "duplicate" in rejected[0].error
+    assert state.usage.toolCalls == 2
+    replan = seen["prompts"][2]
+    assert "repeated an executed call" in replan and "already executed" in replan
+    untried = replan.split("Calls not yet tried")[1].split("Tool calls remaining")[0]
+    assert 'getServiceMetrics({"metrics": null, "service": "checkout"})' not in untried
+    assert "getServiceMetrics" in untried or "compareTimeWindows" in untried
+    assert "Calls not yet tried" not in seen["prompts"][1]
+
+
+async def test_twoConsecutiveDuplicatesStopTheLoopEarly(paymentError):
+    inner = ScriptedModel("payment", ["payment"])
+    count = {"n": 0}
+
+    def handler(system, user, model):
+        if model is not StepResponse:
+            return inner(system, user, model)
+        count["n"] += 1
+        return StepResponse(
+            action="callTool", tool="getServiceMetrics", arguments={"service": "checkout"}, justification="x"
+        )
+
+    state, sink, _ = await run(
+        paymentError,
+        MockProvider(handler=handler),
+        config=EngineConfig(minToolCallsBeforeStop=9, maxRejections=10),
+    )
+    assert count["n"] == 3  # call, duplicate, duplicate -> stop (no third wasted re-prompt)
+    assert sum(a.status == ActionStatus.rejected for a in state.actions) == 2
+    assert any("repeated an already-executed call twice" in e.summary for e in sink.events)
+    assert state.diagnosis is not None

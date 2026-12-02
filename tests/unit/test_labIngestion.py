@@ -323,3 +323,26 @@ async def test_compositeCaptureSnapshotRoundTripWithPartialFailure(tmp_path):
     assert await replay.listServices() == ["gateway"]
     with pytest.raises(TelemetryError):
         await composite.getSpans(WINDOW, service="gateway")
+
+
+async def test_lokiPaginatesPastTheServerEntryCap():
+    total = 9500
+    seenLimits: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        params = request.url.params
+        limit, start = int(params["limit"]), int(params["start"])
+        seenLimits.append(limit)
+        assert limit <= 5000  # Loki rejects larger pages
+        base, step = 1_000_000_000_000, 1_000_000
+        firstIndex = max(0, -(-(start - base) // step))
+        values = [
+            [str(base + i * step), json.dumps({"level": "INFO", "message": f"m{i}"})]
+            for i in range(firstIndex, min(firstIndex + limit, total))
+        ]
+        return httpx.Response(200, json=lokiResponse([({"service_name": "a"}, values)]))
+
+    source = LokiSource("http://loki", client=client(handler))
+    logs = await source.getLogs(TimeWindow.fromEpoch(1000.0, 1100.0), limit=20000)
+    assert len(logs) == total and len({r.message for r in logs}) == total
+    assert len(seenLimits) == 3

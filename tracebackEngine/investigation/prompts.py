@@ -86,6 +86,7 @@ def stepPrompt(
     remainingToolCalls: int,
     feedback: str | None,
     executed: list[str] | None = None,
+    untried: list[str] | None = None,
 ) -> str:
     return (
         f"{renderIncident(incident)}\n\nStatistical ranking:\n{renderRanking(ranking)}\n\n"
@@ -97,6 +98,13 @@ def stepPrompt(
             + "\n".join(f"- {e}" for e in executed)
             + "\n\n"
             if executed
+            else ""
+        )
+        + (
+            "Your last request repeated an executed call. Calls not yet tried that you may choose from:\n"
+            + "\n".join(f"- {u}" for u in untried)
+            + "\n\n"
+            if untried
             else ""
         )
         + f"Tool calls remaining: {remainingToolCalls}.\n"

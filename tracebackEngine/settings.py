@@ -48,4 +48,6 @@ class Settings(BaseSettings):
     evaluationResultsDir: str = "evaluations/results"
     maxConcurrentInvestigations: int = 1
     jobLeaseSeconds: int = 60
-    sourceRepoRoot: str = "lab"  # the only tree inspectSourceCode may read
+    # inspectSourceCode is disabled unless this is set. Lab service code contains fault hooks, so never point
+    # it at lab/ when running benchmarks or demos that compare against hidden ground truth.
+    sourceRepoRoot: str = ""  # the only tree inspectSourceCode may read
