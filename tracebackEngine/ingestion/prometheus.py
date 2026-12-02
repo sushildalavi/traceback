@@ -65,8 +65,7 @@ def defaultQueries() -> list[MetricQuery]:
             name="latencyP50Ms",
             kind="gauge",
             expression=(
-                "histogram_quantile(0.5, sum by (service, le) "
-                "(rate(http_server_request_duration_seconds_bucket[30s])))"
+                "histogram_quantile(0.5, sum by (service, le) (rate(http_server_request_duration_seconds_bucket[30s])))"
             ),
             unit="ms",
             scale=1000.0,
@@ -81,13 +80,18 @@ def defaultQueries() -> list[MetricQuery]:
         MetricQuery(
             name="downstreamRequestRate", kind="counterRate", expression="http_client_requests_total", unit="req/s"
         ),
-        MetricQuery(name="dbPoolInUse", kind="gauge", expression="max by (service) (db_pool_in_use)", unit="connections"),
+        MetricQuery(
+            name="dbPoolInUse", kind="gauge", expression="max by (service) (db_pool_in_use)", unit="connections"
+        ),
         MetricQuery(name="dbPoolSize", kind="gauge", expression="max by (service) (db_pool_size)", unit="connections"),
         MetricQuery(
             name="dbPoolWaiting", kind="gauge", expression="max by (service) (db_pool_waiting)", unit="requests"
         ),
         MetricQuery(
-            name="rssMb", kind="gauge", expression="max by (service) (process_resident_memory_bytes)", unit="MB",
+            name="rssMb",
+            kind="gauge",
+            expression="max by (service) (process_resident_memory_bytes)",
+            unit="MB",
             scale=1e-6,
         ),
         MetricQuery(name="cpuCores", kind="counterRate", expression="process_cpu_seconds_total", unit="cores"),
@@ -96,7 +100,9 @@ def defaultQueries() -> list[MetricQuery]:
 
 def counterRates(timestamps: Sequence[float], values: Sequence[float]) -> list[tuple[float, float]]:
     """Per-interval rate of one counter series. A decrease is a reset: the new value is the increase."""
-    pairs = sorted({t: v for t, v in zip(timestamps, values, strict=True) if math.isfinite(t) and math.isfinite(v)}.items())
+    pairs = sorted(
+        {t: v for t, v in zip(timestamps, values, strict=True) if math.isfinite(t) and math.isfinite(v)}.items()
+    )
     out: list[tuple[float, float]] = []
     for (t0, v0), (t1, v1) in zip(pairs, pairs[1:], strict=False):
         dt = t1 - t0
@@ -190,7 +196,11 @@ class PrometheusSource:
         if payload.get("status") != "success":
             raise TelemetryError(f"prometheus query failed: {payload.get('error', payload.get('status'))}")
         data = payload.get("data")
-        if not isinstance(data, dict) or data.get("resultType") != expectedType or not isinstance(data.get("result"), list):
+        if (
+            not isinstance(data, dict)
+            or data.get("resultType") != expectedType
+            or not isinstance(data.get("result"), list)
+        ):
             raise TelemetryError("prometheus returned an unexpected result shape")
         return data["result"]
 
@@ -217,7 +227,9 @@ class PrometheusSource:
             ts, vs = self._points(result.get("values"))
             if ts:
                 out.append(
-                    MetricSeries(service=name, metric=q.name, unit=q.unit, timestamps=ts, values=[v * q.scale for v in vs])
+                    MetricSeries(
+                        service=name, metric=q.name, unit=q.unit, timestamps=ts, values=[v * q.scale for v in vs]
+                    )
                 )
         return out
 
@@ -245,9 +257,7 @@ class PrometheusSource:
             if service and name != service:
                 continue
             if q.kind == "counterRatio":
-                points = [
-                    (b, numerator.get(name, {}).get(b, 0.0) / d) for b, d in sorted(bins.items()) if d > 0
-                ]
+                points = [(b, numerator.get(name, {}).get(b, 0.0) / d) for b, d in sorted(bins.items()) if d > 0]
             else:
                 points = sorted(bins.items())
             if points:
@@ -267,7 +277,10 @@ class PrometheusSource:
     ) -> list[MetricSeries]:
         selected = [q for q in self.queries if not metrics or q.name in metrics]
         results = await asyncio.gather(
-            *(self._gauge(q, window, service) if q.kind == "gauge" else self._counter(q, window, service) for q in selected)
+            *(
+                self._gauge(q, window, service) if q.kind == "gauge" else self._counter(q, window, service)
+                for q in selected
+            )
         )
         return [series for group in results for series in group]
 

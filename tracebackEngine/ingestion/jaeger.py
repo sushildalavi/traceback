@@ -108,7 +108,13 @@ class JaegerSource:
             if not service or str(service).startswith("unknown_service"):
                 self.warnings.append("dropped a span without a service name")
                 continue
-            if start is None or duration is None or not math.isfinite(start) or not raw.get("spanID") or not raw.get("traceID"):
+            if (
+                start is None
+                or duration is None
+                or not math.isfinite(start)
+                or not raw.get("spanID")
+                or not raw.get("traceID")
+            ):
                 self.warnings.append("dropped a span with missing id, start time or duration")
                 continue
             tags = _tags(raw.get("tags"))

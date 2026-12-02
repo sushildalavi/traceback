@@ -86,8 +86,15 @@ async def test_checkpoint_roundtrip_and_idempotent_projection(sessions):
         incidentId="inc_1",
         stage=InvestigationStage.investigating,
         evidence={ev.evidenceId: ev},
-        actions=[DiagnosticAction(actionId="a1", tool="getServiceMetrics", arguments={"service": "checkout"},
-                                  status=ActionStatus.succeeded, evidenceIds=[ev.evidenceId])],
+        actions=[
+            DiagnosticAction(
+                actionId="a1",
+                tool="getServiceMetrics",
+                arguments={"service": "checkout"},
+                status=ActionStatus.succeeded,
+                evidenceIds=[ev.evidenceId],
+            )
+        ],
     )
     store = PgCheckpointStore(repo)
     await store.save(state)
