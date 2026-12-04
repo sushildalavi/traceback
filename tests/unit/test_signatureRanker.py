@@ -35,3 +35,24 @@ def test_no_features_gives_no_ranking():
 
 def test_shipped_model_matches_the_feature_set():
     assert SignatureRanker.load(DEFAULT_MODEL).trainedCases > 0
+
+
+def test_lab_metric_names_give_the_same_features_as_benchmark_names():
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from tracebackEngine.investigation.signatureRanker import signatureFeatures
+
+    def workspace(names):
+        data = {("api", names[0]): (np.ones(20), np.full(20, 9.0)), ("db", names[0]): (np.ones(20), np.ones(20))}
+        return SimpleNamespace(
+            series=set(data),
+            baselineWindow="before",
+            incidentWindow="after",
+            windowValues=lambda service, metric, window: data[(service, metric)][0 if window == "before" else 1],
+        )
+
+    lab = signatureFeatures(workspace(["latencyP95Ms"]))
+    benchmark = signatureFeatures(workspace(["latency-90"]))
+    assert lab and lab == benchmark

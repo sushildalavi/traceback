@@ -18,6 +18,15 @@ from tracebackEngine.schemas import CandidateScore
 
 METRICS = ("cpu", "mem", "diskio", "socket", "latency-50", "latency-90", "error", "workload")
 FEATURE_NAMES = tuple(f"{m}.{d}.{k}" for k in ("size", "share") for m in METRICS for d in ("up", "down"))
+# The instrumented lab and the benchmark name the same signals differently.
+METRIC_ALIASES = {
+    "cpuCores": "cpu",
+    "rssMb": "mem",
+    "latencyP50Ms": "latency-50",
+    "latencyP95Ms": "latency-90",
+    "errorRate": "error",
+    "requestRate": "workload",
+}
 FORMAT_VERSION = 1
 DEFAULT_MODEL = Path(__file__).parent / "models" / "signatureRanker.json"
 _MIN_POINTS = 5
@@ -26,11 +35,12 @@ _MIN_POINTS = 5
 def signatureFeatures(ws: Workspace) -> dict[str, list[float]]:
     """One vector per service that has at least one of the known metric families."""
     sizes: dict[str, np.ndarray] = {}
-    for service, metric in sorted(ws.series):
+    for service, rawMetric in sorted(ws.series):
+        metric = METRIC_ALIASES.get(rawMetric, rawMetric)
         if metric not in METRICS:
             continue
-        before = ws.windowValues(service, metric, ws.baselineWindow)
-        after = ws.windowValues(service, metric, ws.incidentWindow)
+        before = ws.windowValues(service, rawMetric, ws.baselineWindow)
+        after = ws.windowValues(service, rawMetric, ws.incidentWindow)
         if before.size < _MIN_POINTS or after.size < _MIN_POINTS:
             continue
         median = float(np.median(before))
