@@ -62,7 +62,7 @@ async def importBundles(directory: Path) -> int:
     invs, incidents = InvestigationRepository(sessions), IncidentRepository(sessions)
     count = 0
     try:
-        for bundle in sorted(p for p in directory.glob("*") if (p / "incident.json").is_file()):
+        for bundle in sorted(p for p in directory.glob("*") if (p / "incident.json").is_file()):  # noqa: ASYNC240
             incident = IncidentRecord.model_validate_json((bundle / "incident.json").read_text())
             ref = f"recorded/{incident.incidentId}.json.gz"
             dest = snapshotPath(settings, ref)

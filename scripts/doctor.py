@@ -65,11 +65,19 @@ def main() -> int:
     if checkHttp("ollama", f"{inference.baseUrl}/api/tags", required=False):
         tags = httpx.get(f"{inference.baseUrl}/api/tags", timeout=3).json().get("models", [])
         names = {m["name"] for m in tags}
-        report(OK if inference.model in names else FAIL, "model", f"{inference.model} {'installed' if inference.model in names else f'missing: ollama pull {inference.model}'}")
+        report(
+            OK if inference.model in names else FAIL,
+            "model",
+            f"{inference.model} {'installed' if inference.model in names else f'missing: ollama pull {inference.model}'}",
+        )
     docker = subprocess.run(["docker", "info"], capture_output=True, text=True) if shutil.which("docker") else None
-    report(OK if docker and docker.returncode == 0 else FAIL, "docker daemon", "running" if docker and docker.returncode == 0 else "not running (start Docker Desktop or Colima)")
+    report(
+        OK if docker and docker.returncode == 0 else FAIL,
+        "docker daemon",
+        "running" if docker and docker.returncode == 0 else "not running (start Docker Desktop or Colima)",
+    )
     checkDatabase(settings.databaseUrl)
-    checkHttp("api", "http://localhost:8000/health", required=False)
+    checkHttp("api", "http://localhost:8001/health", required=False)
     checkHttp("prometheus", f"{settings.prometheusUrl}/-/ready", required=False)
     checkHttp("jaeger", f"{settings.jaegerUrl}/", required=False)
     checkHttp("loki", f"{settings.lokiUrl}/ready", required=False)
