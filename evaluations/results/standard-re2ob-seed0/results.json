@@ -1,0 +1,342 @@
+{
+  "runId": "standard-re2ob-seed0",
+  "suite": "standard",
+  "modelId": "ollama:qwen2.5:7b-instruct",
+  "status": "completed",
+  "startedAt": "2026-12-02T08:48:07.039560+00:00",
+  "finishedAt": "2026-12-02T17:18:03.323458+00:00",
+  "hardware": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "chip": "Apple M3",
+    "cpuCountLogical": 8,
+    "memoryGb": 16.0,
+    "python": "3.12.16"
+  },
+  "config": {
+    "dataset": "phamquiluan/RCAEval RE2-OB",
+    "datasetRevision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+    "split": "test",
+    "caseCount": 36,
+    "ablationCaseCount": 12,
+    "seed": 0,
+    "temperature": 0.0,
+    "modelSeed": 0,
+    "contextTokens": 8192,
+    "minFreeMemoryGb": 2.0,
+    "budget": {
+      "maxDurationSeconds": 300.0,
+      "maxToolCalls": 12,
+      "maxModelInvocations": 10,
+      "maxPromptTokens": 6000,
+      "maxGeneratedTokens": 1024,
+      "maxRetries": 2,
+      "maxResultBytes": 16000
+    },
+    "methods": [
+      "statisticalAnomalyRanking",
+      "statisticalGraphRanking",
+      "llmOnly",
+      "tracebackFull",
+      "learnedRanking",
+      "tracebackLearned",
+      "ablationNoGraph",
+      "ablationNoIterativeInvestigation",
+      "ablationNoLogTemplates",
+      "ablationNoEvidenceVerification",
+      "ablationNoAbstention"
+    ],
+    "calibrationCases": 36,
+    "engineFingerprints": [
+      {
+        "gitCommit": "bc52b601681749d6ad1d9b96b83c8ec3ac9fb648",
+        "engineTreeDirty": false,
+        "engineSourceSha256": "24aa137c3d0b08bf",
+        "firstSeenAt": "2026-12-02T08:48:07.075667+00:00"
+      }
+    ],
+    "learnedRanker": {
+      "trainCases": 36,
+      "usableTrainCases": 36,
+      "featureSet": [
+        "anomalySeverity",
+        "temporalPrecedence",
+        "reachability",
+        "errorPropagation",
+        "logEvidence",
+        "traceEvidence",
+        "contradictions",
+        "changeEvents",
+        "dataCompleteness"
+      ],
+      "file": "evaluations/results/standard-re2ob-seed0/learnedRanker.json"
+    }
+  },
+  "note": "ablationNoSemanticContext: not run (requires the 'embeddings' extra (sentence-transformers); not installed)\nMethods and ablations not listed in this run were not executed. The incident window starts at the dataset's inject_time; service labels are used only by scorers.\nAblations ran on a fixed subset of 12 of the 36 test cases (spread across fault types, seeded); 'tracebackFullOnAblationSubset' is the full system on the same cases.\nlearned ranker fitted on the TRAIN split only (36 usable of 36 train cases); saved to evaluations/results/standard-re2ob-seed0/learnedRanker.json\ncalibrator fitted on 36 train-split investigations only: CalibrationReport(trainSize=22, validationSize=7, testSize=7, regularization=10.0, validationBrier=0.10666710159310584, testBrier=0.10903161469870637, testEce=0.17741528074078752)",
+  "results": [
+    {
+      "method": "statisticalAnomalyRanking",
+      "metrics": {
+        "top1": 0.5555555555555556,
+        "top3": 0.8888888888888888,
+        "mrr": 0.7185185185185186,
+        "evidencePrecision": null,
+        "abstentionRate": null,
+        "selectiveAccuracy": null,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 21.310614270507358,
+        "latencyP95Seconds": 64.2582726876135,
+        "inputTokensPerCase": null
+      },
+      "denominators": {
+        "cases": 36,
+        "answered": 36,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 0
+      }
+    },
+    {
+      "method": "statisticalGraphRanking",
+      "metrics": {
+        "top1": 0.6388888888888888,
+        "top3": 0.9166666666666666,
+        "mrr": 0.7779882154882155,
+        "evidencePrecision": null,
+        "abstentionRate": null,
+        "selectiveAccuracy": null,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 21.340928936959244,
+        "latencyP95Seconds": 64.29012848983984,
+        "inputTokensPerCase": null
+      },
+      "denominators": {
+        "cases": 36,
+        "answered": 36,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 0
+      }
+    },
+    {
+      "method": "llmOnly",
+      "metrics": {
+        "top1": 0.7222222222222222,
+        "top3": 0.8888888888888888,
+        "mrr": 0.8194444444444444,
+        "evidencePrecision": null,
+        "abstentionRate": null,
+        "selectiveAccuracy": null,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 26.871876499499194,
+        "latencyP95Seconds": 75.16811163531383,
+        "inputTokensPerCase": 517.8611111111111
+      },
+      "denominators": {
+        "cases": 36,
+        "answered": 36,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 0
+      }
+    },
+    {
+      "method": "tracebackFull",
+      "metrics": {
+        "top1": 0.7222222222222222,
+        "top3": 0.9444444444444444,
+        "mrr": 0.8373456790123457,
+        "evidencePrecision": 0.6293103448275862,
+        "abstentionRate": 0.05555555555555555,
+        "selectiveAccuracy": 0.7647058823529411,
+        "brier": 0.18140705422080589,
+        "ece": 0.17279274418793206,
+        "latencyP50Seconds": 196.56559616711456,
+        "latencyP95Seconds": 257.96530460426584,
+        "inputTokensPerCase": 15424.027777777777
+      },
+      "denominators": {
+        "cases": 36,
+        "answered": 34,
+        "withCalibratedProbability": 36,
+        "withErrorOrBudgetExhaustion": 13
+      }
+    },
+    {
+      "method": "learnedRanking",
+      "metrics": {
+        "top1": 0.7777777777777778,
+        "top3": 0.9444444444444444,
+        "mrr": 0.8572530864197531,
+        "evidencePrecision": null,
+        "abstentionRate": null,
+        "selectiveAccuracy": null,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 21.34112264565192,
+        "latencyP95Seconds": 64.27527258428745,
+        "inputTokensPerCase": null
+      },
+      "denominators": {
+        "cases": 36,
+        "answered": 36,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 0
+      }
+    },
+    {
+      "method": "tracebackLearned",
+      "metrics": {
+        "top1": 0.7777777777777778,
+        "top3": 0.9444444444444444,
+        "mrr": 0.8703703703703703,
+        "evidencePrecision": 0.6785714285714286,
+        "abstentionRate": 0.027777777777777776,
+        "selectiveAccuracy": 0.7714285714285715,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 190.04307102051098,
+        "latencyP95Seconds": 276.4111211983254,
+        "inputTokensPerCase": 15321.388888888889
+      },
+      "denominators": {
+        "cases": 36,
+        "answered": 35,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 12
+      }
+    },
+    {
+      "method": "ablationNoGraph",
+      "metrics": {
+        "top1": 0.6666666666666666,
+        "top3": 0.9166666666666666,
+        "mrr": 0.7805555555555554,
+        "evidencePrecision": 0.6666666666666666,
+        "abstentionRate": 0.08333333333333333,
+        "selectiveAccuracy": 0.6363636363636364,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 168.88399929157458,
+        "latencyP95Seconds": 206.5822338315425,
+        "inputTokensPerCase": 14699.0
+      },
+      "denominators": {
+        "cases": 12,
+        "answered": 11,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 4
+      }
+    },
+    {
+      "method": "ablationNoIterativeInvestigation",
+      "metrics": {
+        "top1": 0.6666666666666666,
+        "top3": 0.9166666666666666,
+        "mrr": 0.8009259259259259,
+        "evidencePrecision": 0.6111111111111112,
+        "abstentionRate": 0.0,
+        "selectiveAccuracy": 0.6666666666666666,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 135.5548786460422,
+        "latencyP95Seconds": 187.77748894353857,
+        "inputTokensPerCase": 5584.5
+      },
+      "denominators": {
+        "cases": 12,
+        "answered": 12,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 0
+      }
+    },
+    {
+      "method": "ablationNoLogTemplates",
+      "metrics": {
+        "top1": 0.8333333333333334,
+        "top3": 0.9166666666666666,
+        "mrr": 0.8825757575757575,
+        "evidencePrecision": 0.6388888888888888,
+        "abstentionRate": 0.0,
+        "selectiveAccuracy": 0.8333333333333334,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 135.62972802086733,
+        "latencyP95Seconds": 250.40600578103908,
+        "inputTokensPerCase": 10716.916666666666
+      },
+      "denominators": {
+        "cases": 12,
+        "answered": 12,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 3
+      }
+    },
+    {
+      "method": "ablationNoEvidenceVerification",
+      "metrics": {
+        "top1": 0.6666666666666666,
+        "top3": 0.9166666666666666,
+        "mrr": 0.8009259259259259,
+        "evidencePrecision": 1.0,
+        "abstentionRate": 0.0,
+        "selectiveAccuracy": 0.6666666666666666,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 112.55345824942924,
+        "latencyP95Seconds": 219.2620306560886,
+        "inputTokensPerCase": 12541.083333333334
+      },
+      "denominators": {
+        "cases": 12,
+        "answered": 12,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 3
+      }
+    },
+    {
+      "method": "ablationNoAbstention",
+      "metrics": {
+        "top1": 0.6666666666666666,
+        "top3": 0.9166666666666666,
+        "mrr": 0.8009259259259259,
+        "evidencePrecision": 0.6578947368421053,
+        "abstentionRate": 0.0,
+        "selectiveAccuracy": 0.6666666666666666,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 108.22960141650401,
+        "latencyP95Seconds": 216.78865378756308,
+        "inputTokensPerCase": 12993.083333333334
+      },
+      "denominators": {
+        "cases": 12,
+        "answered": 12,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 3
+      }
+    },
+    {
+      "method": "tracebackFullOnAblationSubset",
+      "metrics": {
+        "top1": 0.6666666666666666,
+        "top3": 0.9166666666666666,
+        "mrr": 0.8009259259259259,
+        "evidencePrecision": 0.6285714285714286,
+        "abstentionRate": null,
+        "selectiveAccuracy": null,
+        "brier": 0.12077503683834324,
+        "ece": 0.2492791467012685,
+        "latencyP50Seconds": 177.07639727101196,
+        "latencyP95Seconds": 219.17574281246632,
+        "inputTokensPerCase": 12951.916666666666
+      },
+      "denominators": {
+        "cases": 12,
+        "answered": 11,
+        "withCalibratedProbability": 12,
+        "withErrorOrBudgetExhaustion": 2
+      }
+    }
+  ]
+}

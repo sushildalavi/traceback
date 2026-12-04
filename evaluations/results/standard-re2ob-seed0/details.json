@@ -1,0 +1,3411 @@
+{
+  "runId": "standard-re2ob-seed0",
+  "methods": [
+    {
+      "method": "statisticalAnomalyRanking",
+      "confidenceIntervals95": {
+        "top1": [
+          0.3888888888888889,
+          0.7222222222222222
+        ],
+        "top3": [
+          0.7777777777777778,
+          0.9722222222222222
+        ],
+        "mrr": [
+          0.6097222222222223,
+          0.8194675925925924
+        ]
+      },
+      "unsupportedClaimRate": null,
+      "claims": {
+        "total": 0,
+        "supported": 0
+      },
+      "generatedTokensPerCase": null,
+      "meanCpuSeconds": 0.0006456391110766112,
+      "peakRssMb": 577.65625,
+      "faultTypeAccuracyKeywordHeuristic": null,
+      "faultTypeDenominator": 0,
+      "riskCoverage": null,
+      "errors": [],
+      "cases": [
+        {
+          "caseId": "case_06fda29a04",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 17.26
+        },
+        {
+          "caseId": "case_09dda8d278",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 22.6
+        },
+        {
+          "caseId": "case_1795331229",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 79.75
+        },
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 6,
+          "predicted": "cartservice",
+          "abstained": false,
+          "latencySeconds": 127.66
+        },
+        {
+          "caseId": "case_36c52e83fd",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 21.91
+        },
+        {
+          "caseId": "case_3d786bb441",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 15.91
+        },
+        {
+          "caseId": "case_43a2b3b4d1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 25.88
+        },
+        {
+          "caseId": "case_635d52b494",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 13.63
+        },
+        {
+          "caseId": "case_656895bcf1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 21.63
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 15.32
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 17.62
+        },
+        {
+          "caseId": "case_88da911d3e",
+          "goldService": "recommendationservice",
+          "rank": 3,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 16.93
+        },
+        {
+          "caseId": "case_9480a7906d",
+          "goldService": "recommendationservice",
+          "rank": 5,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 50.19
+        },
+        {
+          "caseId": "case_94a21f1408",
+          "goldService": "productcatalogservice",
+          "rank": 4,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 24.86
+        },
+        {
+          "caseId": "case_98f6201a22",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "cartservice",
+          "abstained": false,
+          "latencySeconds": 59.09
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 31.25
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 22.34
+        },
+        {
+          "caseId": "case_ae4903c63f",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 28.23
+        },
+        {
+          "caseId": "case_b08c96aa3c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 12.63
+        },
+        {
+          "caseId": "case_b869926284",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 15.0
+        },
+        {
+          "caseId": "case_b9fc0a5039",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 19.87
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 53.42
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 19.66
+        },
+        {
+          "caseId": "case_c6910d3545",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 33.17
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 4,
+          "predicted": "cartservice",
+          "abstained": false,
+          "latencySeconds": 34.27
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 3,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 14.85
+        },
+        {
+          "caseId": "case_c88b3e5867",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 28.5
+        },
+        {
+          "caseId": "case_caf6a6d324",
+          "goldService": "recommendationservice",
+          "rank": 3,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 39.37
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 12.58
+        },
+        {
+          "caseId": "case_cd8d9ddd0e",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 19.14
+        },
+        {
+          "caseId": "case_cf7594c00f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 13.32
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 3,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 20.99
+        },
+        {
+          "caseId": "case_d9ee9c3713",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 12.3
+        },
+        {
+          "caseId": "case_dad6957399",
+          "goldService": "productcatalogservice",
+          "rank": 3,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 20.56
+        },
+        {
+          "caseId": "case_dbfc969d0f",
+          "goldService": "recommendationservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 16.62
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 24.08
+        }
+      ]
+    },
+    {
+      "method": "statisticalGraphRanking",
+      "confidenceIntervals95": {
+        "top1": [
+          0.4722222222222222,
+          0.7777777777777778
+        ],
+        "top3": [
+          0.8333333333333334,
+          1.0
+        ],
+        "mrr": [
+          0.676551978114478,
+          0.8726904461279461
+        ]
+      },
+      "unsupportedClaimRate": null,
+      "claims": {
+        "total": 0,
+        "supported": 0
+      },
+      "generatedTokensPerCase": null,
+      "meanCpuSeconds": 0.031057998222211027,
+      "peakRssMb": 577.71875,
+      "faultTypeAccuracyKeywordHeuristic": null,
+      "faultTypeDenominator": 0,
+      "riskCoverage": null,
+      "errors": [],
+      "cases": [
+        {
+          "caseId": "case_06fda29a04",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 17.28
+        },
+        {
+          "caseId": "case_09dda8d278",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 22.64
+        },
+        {
+          "caseId": "case_1795331229",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 79.78
+        },
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 11,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 127.7
+        },
+        {
+          "caseId": "case_36c52e83fd",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 21.93
+        },
+        {
+          "caseId": "case_3d786bb441",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 15.94
+        },
+        {
+          "caseId": "case_43a2b3b4d1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 25.91
+        },
+        {
+          "caseId": "case_635d52b494",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 13.66
+        },
+        {
+          "caseId": "case_656895bcf1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 21.66
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 15.36
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 17.66
+        },
+        {
+          "caseId": "case_88da911d3e",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 16.95
+        },
+        {
+          "caseId": "case_9480a7906d",
+          "goldService": "recommendationservice",
+          "rank": 3,
+          "predicted": "paymentservice",
+          "abstained": false,
+          "latencySeconds": 50.23
+        },
+        {
+          "caseId": "case_94a21f1408",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "paymentservice",
+          "abstained": false,
+          "latencySeconds": 24.9
+        },
+        {
+          "caseId": "case_98f6201a22",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "cartservice",
+          "abstained": false,
+          "latencySeconds": 59.13
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 31.31
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 22.36
+        },
+        {
+          "caseId": "case_ae4903c63f",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 28.27
+        },
+        {
+          "caseId": "case_b08c96aa3c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 12.67
+        },
+        {
+          "caseId": "case_b869926284",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 15.04
+        },
+        {
+          "caseId": "case_b9fc0a5039",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 19.9
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 53.44
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "frontend-external",
+          "abstained": false,
+          "latencySeconds": 19.69
+        },
+        {
+          "caseId": "case_c6910d3545",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 33.21
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 34.31
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 14.88
+        },
+        {
+          "caseId": "case_c88b3e5867",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 28.53
+        },
+        {
+          "caseId": "case_caf6a6d324",
+          "goldService": "recommendationservice",
+          "rank": 6,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 39.4
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 12.61
+        },
+        {
+          "caseId": "case_cd8d9ddd0e",
+          "goldService": "checkoutservice",
+          "rank": 4,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 19.16
+        },
+        {
+          "caseId": "case_cf7594c00f",
+          "goldService": "checkoutservice",
+          "rank": 2,
+          "predicted": "paymentservice",
+          "abstained": false,
+          "latencySeconds": 13.35
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 21.02
+        },
+        {
+          "caseId": "case_d9ee9c3713",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 12.34
+        },
+        {
+          "caseId": "case_dad6957399",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 20.59
+        },
+        {
+          "caseId": "case_dbfc969d0f",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 16.65
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 24.12
+        }
+      ]
+    },
+    {
+      "method": "llmOnly",
+      "confidenceIntervals95": {
+        "top1": [
+          0.5555555555555556,
+          0.8611111111111112
+        ],
+        "top3": [
+          0.7777777777777778,
+          0.9722222222222222
+        ],
+        "mrr": [
+          0.7175925925925926,
+          0.9097222222222222
+        ]
+      },
+      "unsupportedClaimRate": null,
+      "claims": {
+        "total": 0,
+        "supported": 0
+      },
+      "generatedTokensPerCase": 44.52777777777778,
+      "meanCpuSeconds": 0.010576725333373184,
+      "peakRssMb": 579.328125,
+      "faultTypeAccuracyKeywordHeuristic": 0.19444444444444445,
+      "faultTypeDenominator": 36,
+      "riskCoverage": null,
+      "errors": [],
+      "cases": [
+        {
+          "caseId": "case_06fda29a04",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 28.71
+        },
+        {
+          "caseId": "case_09dda8d278",
+          "goldService": "recommendationservice",
+          "rank": 2,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 29.52
+        },
+        {
+          "caseId": "case_1795331229",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 99.1
+        },
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 135.39
+        },
+        {
+          "caseId": "case_36c52e83fd",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 26.81
+        },
+        {
+          "caseId": "case_3d786bb441",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 19.56
+        },
+        {
+          "caseId": "case_43a2b3b4d1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 31.05
+        },
+        {
+          "caseId": "case_635d52b494",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 17.01
+        },
+        {
+          "caseId": "case_656895bcf1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 26.83
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 19.56
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 21.2
+        },
+        {
+          "caseId": "case_88da911d3e",
+          "goldService": "recommendationservice",
+          "rank": 3,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 20.86
+        },
+        {
+          "caseId": "case_9480a7906d",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 57.26
+        },
+        {
+          "caseId": "case_94a21f1408",
+          "goldService": "productcatalogservice",
+          "rank": 4,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 31.06
+        },
+        {
+          "caseId": "case_98f6201a22",
+          "goldService": "currencyservice",
+          "rank": 4,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 67.19
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 40.04
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 27.62
+        },
+        {
+          "caseId": "case_ae4903c63f",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 35.96
+        },
+        {
+          "caseId": "case_b08c96aa3c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 16.26
+        },
+        {
+          "caseId": "case_b869926284",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 18.3
+        },
+        {
+          "caseId": "case_b9fc0a5039",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 23.67
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 60.37
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 24.12
+        },
+        {
+          "caseId": "case_c6910d3545",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 38.67
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 39.76
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 19.35
+        },
+        {
+          "caseId": "case_c88b3e5867",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 33.07
+        },
+        {
+          "caseId": "case_caf6a6d324",
+          "goldService": "recommendationservice",
+          "rank": 2,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 46.82
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 15.95
+        },
+        {
+          "caseId": "case_cd8d9ddd0e",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 24.45
+        },
+        {
+          "caseId": "case_cf7594c00f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 17.7
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 4,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 26.91
+        },
+        {
+          "caseId": "case_d9ee9c3713",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 16.3
+        },
+        {
+          "caseId": "case_dad6957399",
+          "goldService": "productcatalogservice",
+          "rank": 4,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 24.55
+        },
+        {
+          "caseId": "case_dbfc969d0f",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 20.65
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 29.31
+        }
+      ]
+    },
+    {
+      "method": "tracebackFull",
+      "confidenceIntervals95": {
+        "top1": [
+          0.5833333333333334,
+          0.8611111111111112
+        ],
+        "top3": [
+          0.8611111111111112,
+          1.0
+        ],
+        "mrr": [
+          0.7518364197530865,
+          0.9197530864197532
+        ]
+      },
+      "unsupportedClaimRate": 0.3706896551724138,
+      "claims": {
+        "total": 116,
+        "supported": 73
+      },
+      "generatedTokensPerCase": 1111.7222222222222,
+      "meanCpuSeconds": 27.6131026488888,
+      "peakRssMb": 575.953125,
+      "faultTypeAccuracyKeywordHeuristic": 0.35294117647058826,
+      "faultTypeDenominator": 34,
+      "riskCoverage": {
+        "signal": "calibratedProbability",
+        "curve": [
+          [
+            0.028,
+            1.0
+          ],
+          [
+            0.056,
+            1.0
+          ],
+          [
+            0.083,
+            1.0
+          ],
+          [
+            0.111,
+            0.75
+          ],
+          [
+            0.139,
+            0.6
+          ],
+          [
+            0.167,
+            0.5
+          ],
+          [
+            0.194,
+            0.429
+          ],
+          [
+            0.222,
+            0.375
+          ],
+          [
+            0.25,
+            0.333
+          ],
+          [
+            0.278,
+            0.4
+          ],
+          [
+            0.306,
+            0.455
+          ],
+          [
+            0.333,
+            0.417
+          ],
+          [
+            0.361,
+            0.385
+          ],
+          [
+            0.389,
+            0.357
+          ],
+          [
+            0.417,
+            0.333
+          ],
+          [
+            0.444,
+            0.312
+          ],
+          [
+            0.472,
+            0.294
+          ],
+          [
+            0.5,
+            0.278
+          ],
+          [
+            0.528,
+            0.263
+          ],
+          [
+            0.556,
+            0.25
+          ],
+          [
+            0.583,
+            0.238
+          ],
+          [
+            0.611,
+            0.227
+          ],
+          [
+            0.639,
+            0.217
+          ],
+          [
+            0.667,
+            0.208
+          ],
+          [
+            0.694,
+            0.2
+          ],
+          [
+            0.722,
+            0.192
+          ],
+          [
+            0.75,
+            0.185
+          ],
+          [
+            0.778,
+            0.179
+          ],
+          [
+            0.806,
+            0.172
+          ],
+          [
+            0.833,
+            0.167
+          ],
+          [
+            0.861,
+            0.194
+          ],
+          [
+            0.889,
+            0.219
+          ],
+          [
+            0.917,
+            0.212
+          ],
+          [
+            0.944,
+            0.235
+          ],
+          [
+            0.972,
+            0.257
+          ],
+          [
+            1.0,
+            0.278
+          ]
+        ],
+        "areaUnderRiskCoverage": 0.3642120416236424
+      },
+      "errors": [
+        {
+          "caseId": "case_1795331229",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_36c52e83fd",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_3d786bb441",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_9480a7906d",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_94a21f1408",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_98f6201a22",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_b08c96aa3c",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_cd8d9ddd0e",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_cf7594c00f",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_d9ee9c3713",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_dad6957399",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "error": "maxModelInvocations"
+        }
+      ],
+      "cases": [
+        {
+          "caseId": "case_06fda29a04",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 197.69
+        },
+        {
+          "caseId": "case_09dda8d278",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 246.62
+        },
+        {
+          "caseId": "case_1795331229",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 350.06
+        },
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 9,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 229.8
+        },
+        {
+          "caseId": "case_36c52e83fd",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 203.21
+        },
+        {
+          "caseId": "case_3d786bb441",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 174.5
+        },
+        {
+          "caseId": "case_43a2b3b4d1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 150.62
+        },
+        {
+          "caseId": "case_635d52b494",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 134.37
+        },
+        {
+          "caseId": "case_656895bcf1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 138.13
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 142.5
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 128.8
+        },
+        {
+          "caseId": "case_88da911d3e",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 137.23
+        },
+        {
+          "caseId": "case_9480a7906d",
+          "goldService": "recommendationservice",
+          "rank": 2,
+          "predicted": "paymentservice",
+          "abstained": true,
+          "latencySeconds": 201.83
+        },
+        {
+          "caseId": "case_94a21f1408",
+          "goldService": "productcatalogservice",
+          "rank": 3,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 210.22
+        },
+        {
+          "caseId": "case_98f6201a22",
+          "goldService": "currencyservice",
+          "rank": 1,
+          "predicted": "currencyservice",
+          "abstained": false,
+          "latencySeconds": 292.0
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 210.48
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 201.52
+        },
+        {
+          "caseId": "case_ae4903c63f",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 208.15
+        },
+        {
+          "caseId": "case_b08c96aa3c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 203.06
+        },
+        {
+          "caseId": "case_b869926284",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 195.06
+        },
+        {
+          "caseId": "case_b9fc0a5039",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 158.16
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": true,
+          "latencySeconds": 205.57
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 195.44
+        },
+        {
+          "caseId": "case_c6910d3545",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 169.63
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 154.67
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 147.27
+        },
+        {
+          "caseId": "case_c88b3e5867",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 158.33
+        },
+        {
+          "caseId": "case_caf6a6d324",
+          "goldService": "recommendationservice",
+          "rank": 5,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 202.62
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 133.4
+        },
+        {
+          "caseId": "case_cd8d9ddd0e",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 220.57
+        },
+        {
+          "caseId": "case_cf7594c00f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 230.2
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 158.71
+        },
+        {
+          "caseId": "case_d9ee9c3713",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 193.02
+        },
+        {
+          "caseId": "case_dad6957399",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 206.64
+        },
+        {
+          "caseId": "case_dbfc969d0f",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 145.77
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 203.53
+        }
+      ]
+    },
+    {
+      "method": "learnedRanking",
+      "confidenceIntervals95": {
+        "top1": [
+          0.6388888888888888,
+          0.8888888888888888
+        ],
+        "top3": [
+          0.8611111111111112,
+          1.0
+        ],
+        "mrr": [
+          0.7631172839506173,
+          0.9375192901234567
+        ]
+      },
+      "unsupportedClaimRate": null,
+      "claims": {
+        "total": 0,
+        "supported": 0
+      },
+      "generatedTokensPerCase": null,
+      "meanCpuSeconds": 0.0,
+      "peakRssMb": 0.0,
+      "faultTypeAccuracyKeywordHeuristic": null,
+      "faultTypeDenominator": 0,
+      "riskCoverage": null,
+      "errors": [],
+      "cases": [
+        {
+          "caseId": "case_06fda29a04",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 17.29
+        },
+        {
+          "caseId": "case_09dda8d278",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 22.63
+        },
+        {
+          "caseId": "case_1795331229",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 79.77
+        },
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 9,
+          "predicted": "currencyservice",
+          "abstained": false,
+          "latencySeconds": 127.68
+        },
+        {
+          "caseId": "case_36c52e83fd",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 21.94
+        },
+        {
+          "caseId": "case_3d786bb441",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 15.94
+        },
+        {
+          "caseId": "case_43a2b3b4d1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 25.9
+        },
+        {
+          "caseId": "case_635d52b494",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 13.66
+        },
+        {
+          "caseId": "case_656895bcf1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 21.67
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 15.35
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 17.64
+        },
+        {
+          "caseId": "case_88da911d3e",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 16.97
+        },
+        {
+          "caseId": "case_9480a7906d",
+          "goldService": "recommendationservice",
+          "rank": 2,
+          "predicted": "paymentservice",
+          "abstained": false,
+          "latencySeconds": 50.23
+        },
+        {
+          "caseId": "case_94a21f1408",
+          "goldService": "productcatalogservice",
+          "rank": 3,
+          "predicted": "paymentservice",
+          "abstained": false,
+          "latencySeconds": 24.89
+        },
+        {
+          "caseId": "case_98f6201a22",
+          "goldService": "currencyservice",
+          "rank": 1,
+          "predicted": "currencyservice",
+          "abstained": false,
+          "latencySeconds": 59.11
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 31.26
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 22.36
+        },
+        {
+          "caseId": "case_ae4903c63f",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 28.28
+        },
+        {
+          "caseId": "case_b08c96aa3c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 12.66
+        },
+        {
+          "caseId": "case_b869926284",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 15.02
+        },
+        {
+          "caseId": "case_b9fc0a5039",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 19.9
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 53.44
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 19.69
+        },
+        {
+          "caseId": "case_c6910d3545",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 33.2
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 34.3
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 14.88
+        },
+        {
+          "caseId": "case_c88b3e5867",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 28.52
+        },
+        {
+          "caseId": "case_caf6a6d324",
+          "goldService": "recommendationservice",
+          "rank": 4,
+          "predicted": "paymentservice",
+          "abstained": false,
+          "latencySeconds": 39.4
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 12.59
+        },
+        {
+          "caseId": "case_cd8d9ddd0e",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 19.17
+        },
+        {
+          "caseId": "case_cf7594c00f",
+          "goldService": "checkoutservice",
+          "rank": 2,
+          "predicted": "paymentservice",
+          "abstained": false,
+          "latencySeconds": 13.35
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 21.02
+        },
+        {
+          "caseId": "case_d9ee9c3713",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 12.34
+        },
+        {
+          "caseId": "case_dad6957399",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 20.59
+        },
+        {
+          "caseId": "case_dbfc969d0f",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 16.64
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 24.11
+        }
+      ]
+    },
+    {
+      "method": "tracebackLearned",
+      "confidenceIntervals95": {
+        "top1": [
+          0.6388888888888888,
+          0.9166666666666666
+        ],
+        "top3": [
+          0.8611111111111112,
+          1.0
+        ],
+        "mrr": [
+          0.7893518518518517,
+          0.9444444444444444
+        ]
+      },
+      "unsupportedClaimRate": 0.3214285714285714,
+      "claims": {
+        "total": 112,
+        "supported": 76
+      },
+      "generatedTokensPerCase": 1113.611111111111,
+      "meanCpuSeconds": 27.58276093155561,
+      "peakRssMb": 300.234375,
+      "faultTypeAccuracyKeywordHeuristic": 0.34285714285714286,
+      "faultTypeDenominator": 35,
+      "riskCoverage": {
+        "signal": "compositeScore",
+        "curve": [
+          [
+            0.028,
+            0.0
+          ],
+          [
+            0.056,
+            0.0
+          ],
+          [
+            0.083,
+            0.0
+          ],
+          [
+            0.111,
+            0.0
+          ],
+          [
+            0.139,
+            0.0
+          ],
+          [
+            0.167,
+            0.167
+          ],
+          [
+            0.194,
+            0.143
+          ],
+          [
+            0.222,
+            0.125
+          ],
+          [
+            0.25,
+            0.111
+          ],
+          [
+            0.278,
+            0.1
+          ],
+          [
+            0.306,
+            0.091
+          ],
+          [
+            0.333,
+            0.083
+          ],
+          [
+            0.361,
+            0.077
+          ],
+          [
+            0.389,
+            0.143
+          ],
+          [
+            0.417,
+            0.133
+          ],
+          [
+            0.444,
+            0.125
+          ],
+          [
+            0.472,
+            0.118
+          ],
+          [
+            0.5,
+            0.167
+          ],
+          [
+            0.528,
+            0.158
+          ],
+          [
+            0.556,
+            0.15
+          ],
+          [
+            0.583,
+            0.143
+          ],
+          [
+            0.611,
+            0.182
+          ],
+          [
+            0.639,
+            0.217
+          ],
+          [
+            0.667,
+            0.208
+          ],
+          [
+            0.694,
+            0.2
+          ],
+          [
+            0.722,
+            0.231
+          ],
+          [
+            0.75,
+            0.222
+          ],
+          [
+            0.778,
+            0.214
+          ],
+          [
+            0.806,
+            0.207
+          ],
+          [
+            0.833,
+            0.233
+          ],
+          [
+            0.861,
+            0.226
+          ],
+          [
+            0.889,
+            0.25
+          ],
+          [
+            0.917,
+            0.242
+          ],
+          [
+            0.944,
+            0.235
+          ],
+          [
+            0.972,
+            0.229
+          ],
+          [
+            1.0,
+            0.222
+          ]
+        ],
+        "areaUnderRiskCoverage": 0.14867846770811602
+      },
+      "errors": [
+        {
+          "caseId": "case_36c52e83fd",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_3d786bb441",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_98f6201a22",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_b869926284",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_caf6a6d324",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_cd8d9ddd0e",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_cf7594c00f",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_d72111700c",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_d9ee9c3713",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_dad6957399",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "error": "maxModelInvocations"
+        }
+      ],
+      "cases": [
+        {
+          "caseId": "case_06fda29a04",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 213.08
+        },
+        {
+          "caseId": "case_09dda8d278",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 204.13
+        },
+        {
+          "caseId": "case_1795331229",
+          "goldService": "currencyservice",
+          "rank": 1,
+          "predicted": "currencyservice",
+          "abstained": false,
+          "latencySeconds": 274.4
+        },
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 4,
+          "predicted": "currencyservice",
+          "abstained": false,
+          "latencySeconds": 256.72
+        },
+        {
+          "caseId": "case_36c52e83fd",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 216.46
+        },
+        {
+          "caseId": "case_3d786bb441",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 180.26
+        },
+        {
+          "caseId": "case_43a2b3b4d1",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 139.22
+        },
+        {
+          "caseId": "case_635d52b494",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 130.51
+        },
+        {
+          "caseId": "case_656895bcf1",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 145.67
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 130.0
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 135.47
+        },
+        {
+          "caseId": "case_88da911d3e",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 133.7
+        },
+        {
+          "caseId": "case_9480a7906d",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 192.75
+        },
+        {
+          "caseId": "case_94a21f1408",
+          "goldService": "productcatalogservice",
+          "rank": 3,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 208.64
+        },
+        {
+          "caseId": "case_98f6201a22",
+          "goldService": "currencyservice",
+          "rank": 1,
+          "predicted": "currencyservice",
+          "abstained": false,
+          "latencySeconds": 290.04
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 173.95
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 225.07
+        },
+        {
+          "caseId": "case_ae4903c63f",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 191.1
+        },
+        {
+          "caseId": "case_b08c96aa3c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 185.57
+        },
+        {
+          "caseId": "case_b869926284",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 189.21
+        },
+        {
+          "caseId": "case_b9fc0a5039",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 135.96
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 282.43
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 157.82
+        },
+        {
+          "caseId": "case_c6910d3545",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 190.88
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 157.49
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 139.49
+        },
+        {
+          "caseId": "case_c88b3e5867",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": true,
+          "latencySeconds": 154.84
+        },
+        {
+          "caseId": "case_caf6a6d324",
+          "goldService": "recommendationservice",
+          "rank": 4,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 229.92
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 136.7
+        },
+        {
+          "caseId": "case_cd8d9ddd0e",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 211.84
+        },
+        {
+          "caseId": "case_cf7594c00f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 225.86
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 194.43
+        },
+        {
+          "caseId": "case_d9ee9c3713",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 164.21
+        },
+        {
+          "caseId": "case_dad6957399",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 202.27
+        },
+        {
+          "caseId": "case_dbfc969d0f",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 150.56
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 211.67
+        }
+      ]
+    },
+    {
+      "method": "ablationNoGraph",
+      "confidenceIntervals95": {
+        "top1": [
+          0.4166666666666667,
+          0.9166666666666666
+        ],
+        "top3": [
+          0.75,
+          1.0
+        ],
+        "mrr": [
+          0.5916666666666667,
+          0.9444444444444445
+        ]
+      },
+      "unsupportedClaimRate": 0.33333333333333337,
+      "claims": {
+        "total": 33,
+        "supported": 22
+      },
+      "generatedTokensPerCase": 1139.4166666666667,
+      "meanCpuSeconds": 31.440458410666754,
+      "peakRssMb": 780.859375,
+      "faultTypeAccuracyKeywordHeuristic": 0.36363636363636365,
+      "faultTypeDenominator": 11,
+      "riskCoverage": {
+        "signal": "compositeScore",
+        "curve": [
+          [
+            0.083,
+            0.0
+          ],
+          [
+            0.167,
+            0.0
+          ],
+          [
+            0.25,
+            0.0
+          ],
+          [
+            0.333,
+            0.0
+          ],
+          [
+            0.417,
+            0.2
+          ],
+          [
+            0.5,
+            0.333
+          ],
+          [
+            0.583,
+            0.286
+          ],
+          [
+            0.667,
+            0.25
+          ],
+          [
+            0.75,
+            0.333
+          ],
+          [
+            0.833,
+            0.3
+          ],
+          [
+            0.917,
+            0.364
+          ],
+          [
+            1.0,
+            0.333
+          ]
+        ],
+        "areaUnderRiskCoverage": 0.19994588744588745
+      },
+      "errors": [
+        {
+          "caseId": "case_7fc5278a5f",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_d72111700c",
+          "error": "maxModelInvocations"
+        }
+      ],
+      "cases": [
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 226.95
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 142.34
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 187.32
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 164.44
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 130.56
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 175.62
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 159.31
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": true,
+          "latencySeconds": 179.76
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 140.87
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 164.3
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 5,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 173.33
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 3,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 189.92
+        }
+      ]
+    },
+    {
+      "method": "ablationNoIterativeInvestigation",
+      "confidenceIntervals95": {
+        "top1": [
+          0.4166666666666667,
+          0.9166666666666666
+        ],
+        "top3": [
+          0.75,
+          1.0
+        ],
+        "mrr": [
+          0.6111111111111112,
+          0.9583333333333334
+        ]
+      },
+      "unsupportedClaimRate": 0.38888888888888884,
+      "claims": {
+        "total": 36,
+        "supported": 22
+      },
+      "generatedTokensPerCase": 812.9166666666666,
+      "meanCpuSeconds": 31.679768575999862,
+      "peakRssMb": 402.671875,
+      "faultTypeAccuracyKeywordHeuristic": 0.3333333333333333,
+      "faultTypeDenominator": 12,
+      "riskCoverage": {
+        "signal": "compositeScore",
+        "curve": [
+          [
+            0.083,
+            0.0
+          ],
+          [
+            0.167,
+            0.0
+          ],
+          [
+            0.25,
+            0.0
+          ],
+          [
+            0.333,
+            0.0
+          ],
+          [
+            0.417,
+            0.0
+          ],
+          [
+            0.5,
+            0.0
+          ],
+          [
+            0.583,
+            0.0
+          ],
+          [
+            0.667,
+            0.0
+          ],
+          [
+            0.75,
+            0.111
+          ],
+          [
+            0.833,
+            0.2
+          ],
+          [
+            0.917,
+            0.273
+          ],
+          [
+            1.0,
+            0.333
+          ]
+        ],
+        "areaUnderRiskCoverage": 0.07643097643097642
+      },
+      "errors": [],
+      "cases": [
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 9,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 228.58
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 140.77
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 129.03
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 130.15
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 132.99
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 138.12
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 148.32
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 138.74
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 131.57
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 126.71
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 154.39
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 122.42
+        }
+      ]
+    },
+    {
+      "method": "ablationNoLogTemplates",
+      "confidenceIntervals95": {
+        "top1": [
+          0.5833333333333334,
+          1.0
+        ],
+        "top3": [
+          0.75,
+          1.0
+        ],
+        "mrr": [
+          0.6969696969696969,
+          1.0
+        ]
+      },
+      "unsupportedClaimRate": 0.36111111111111116,
+      "claims": {
+        "total": 36,
+        "supported": 23
+      },
+      "generatedTokensPerCase": 1033.4166666666667,
+      "meanCpuSeconds": 31.563811498666762,
+      "peakRssMb": 391.765625,
+      "faultTypeAccuracyKeywordHeuristic": 0.3333333333333333,
+      "faultTypeDenominator": 12,
+      "riskCoverage": {
+        "signal": "compositeScore",
+        "curve": [
+          [
+            0.083,
+            0.0
+          ],
+          [
+            0.167,
+            0.0
+          ],
+          [
+            0.25,
+            0.0
+          ],
+          [
+            0.333,
+            0.0
+          ],
+          [
+            0.417,
+            0.0
+          ],
+          [
+            0.5,
+            0.0
+          ],
+          [
+            0.583,
+            0.143
+          ],
+          [
+            0.667,
+            0.125
+          ],
+          [
+            0.75,
+            0.111
+          ],
+          [
+            0.833,
+            0.1
+          ],
+          [
+            0.917,
+            0.182
+          ],
+          [
+            1.0,
+            0.167
+          ]
+        ],
+        "areaUnderRiskCoverage": 0.0689544252044252
+      },
+      "errors": [
+        {
+          "caseId": "case_ba00a1784f",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "error": "maxModelInvocations"
+        }
+      ],
+      "cases": [
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 11,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 277.71
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 126.48
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 138.51
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 135.01
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 130.0
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 228.07
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 167.89
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 129.69
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 118.39
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 126.51
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 136.25
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 183.46
+        }
+      ]
+    },
+    {
+      "method": "ablationNoEvidenceVerification",
+      "confidenceIntervals95": {
+        "top1": [
+          0.4166666666666667,
+          0.9166666666666666
+        ],
+        "top3": [
+          0.75,
+          1.0
+        ],
+        "mrr": [
+          0.6111111111111112,
+          0.9583333333333334
+        ]
+      },
+      "unsupportedClaimRate": 0.0,
+      "claims": {
+        "total": 45,
+        "supported": 45
+      },
+      "generatedTokensPerCase": 930.5,
+      "meanCpuSeconds": 31.65210828799991,
+      "peakRssMb": 393.625,
+      "faultTypeAccuracyKeywordHeuristic": 0.25,
+      "faultTypeDenominator": 12,
+      "riskCoverage": {
+        "signal": "compositeScore",
+        "curve": [
+          [
+            0.083,
+            0.0
+          ],
+          [
+            0.167,
+            0.0
+          ],
+          [
+            0.25,
+            0.0
+          ],
+          [
+            0.333,
+            0.0
+          ],
+          [
+            0.417,
+            0.0
+          ],
+          [
+            0.5,
+            0.167
+          ],
+          [
+            0.583,
+            0.143
+          ],
+          [
+            0.667,
+            0.125
+          ],
+          [
+            0.75,
+            0.111
+          ],
+          [
+            0.833,
+            0.2
+          ],
+          [
+            0.917,
+            0.273
+          ],
+          [
+            1.0,
+            0.333
+          ]
+        ],
+        "areaUnderRiskCoverage": 0.11264129389129389
+      },
+      "errors": [
+        {
+          "caseId": "case_ba00a1784f",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "error": "maxModelInvocations"
+        }
+      ],
+      "cases": [
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 9,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 211.36
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 121.85
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 103.39
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 87.78
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 89.92
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 228.92
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 131.91
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 93.93
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 121.72
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 85.27
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 100.63
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 158.25
+        }
+      ]
+    },
+    {
+      "method": "ablationNoAbstention",
+      "confidenceIntervals95": {
+        "top1": [
+          0.4166666666666667,
+          0.9166666666666666
+        ],
+        "top3": [
+          0.75,
+          1.0
+        ],
+        "mrr": [
+          0.6111111111111112,
+          0.9583333333333334
+        ]
+      },
+      "unsupportedClaimRate": 0.3421052631578947,
+      "claims": {
+        "total": 38,
+        "supported": 25
+      },
+      "generatedTokensPerCase": 1036.1666666666667,
+      "meanCpuSeconds": 31.825954474666787,
+      "peakRssMb": 394.53125,
+      "faultTypeAccuracyKeywordHeuristic": 0.25,
+      "faultTypeDenominator": 12,
+      "riskCoverage": {
+        "signal": "compositeScore",
+        "curve": [
+          [
+            0.083,
+            0.0
+          ],
+          [
+            0.167,
+            0.0
+          ],
+          [
+            0.25,
+            0.0
+          ],
+          [
+            0.333,
+            0.0
+          ],
+          [
+            0.417,
+            0.0
+          ],
+          [
+            0.5,
+            0.0
+          ],
+          [
+            0.583,
+            0.143
+          ],
+          [
+            0.667,
+            0.125
+          ],
+          [
+            0.75,
+            0.111
+          ],
+          [
+            0.833,
+            0.2
+          ],
+          [
+            0.917,
+            0.273
+          ],
+          [
+            1.0,
+            0.333
+          ]
+        ],
+        "areaUnderRiskCoverage": 0.098752405002405
+      },
+      "errors": [
+        {
+          "caseId": "case_ba00a1784f",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "error": "maxModelInvocations"
+        }
+      ],
+      "cases": [
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 9,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 223.45
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 113.49
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 90.87
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 98.72
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 99.13
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 211.34
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 151.03
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 102.97
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 117.19
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 97.14
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 93.46
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 175.66
+        }
+      ]
+    },
+    {
+      "method": "tracebackFullOnAblationSubset",
+      "confidenceIntervals95": {
+        "top1": [
+          0.4166666666666667,
+          0.9166666666666666
+        ],
+        "top3": [
+          0.75,
+          1.0
+        ],
+        "mrr": [
+          0.6111111111111112,
+          0.9583333333333334
+        ]
+      },
+      "unsupportedClaimRate": 0.37142857142857144,
+      "claims": {
+        "total": 35,
+        "supported": 22
+      },
+      "generatedTokensPerCase": 1016.1666666666666,
+      "meanCpuSeconds": 31.996915455999936,
+      "peakRssMb": 496.4375,
+      "faultTypeAccuracyKeywordHeuristic": 0.36363636363636365,
+      "faultTypeDenominator": 11,
+      "riskCoverage": null,
+      "errors": [
+        {
+          "caseId": "case_c13d8ba95d",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "error": "maxModelInvocations"
+        }
+      ],
+      "cases": [
+        {
+          "caseId": "case_29af1ec93e",
+          "goldService": "recommendationservice",
+          "rank": 9,
+          "predicted": "redis",
+          "abstained": false,
+          "latencySeconds": 229.8
+        },
+        {
+          "caseId": "case_76eb29f608",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 142.5
+        },
+        {
+          "caseId": "case_7fc5278a5f",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 128.8
+        },
+        {
+          "caseId": "case_9bc45c2d14",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 210.48
+        },
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 201.52
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": true,
+          "latencySeconds": 205.57
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 195.44
+        },
+        {
+          "caseId": "case_c803697402",
+          "goldService": "productcatalogservice",
+          "rank": 1,
+          "predicted": "productcatalogservice",
+          "abstained": false,
+          "latencySeconds": 154.67
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 147.27
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 133.4
+        },
+        {
+          "caseId": "case_d72111700c",
+          "goldService": "productcatalogservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 158.71
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 203.53
+        }
+      ]
+    }
+  ]
+}
