@@ -128,10 +128,16 @@ Tests: `make test`, `make test-integration` (needs PostgreSQL) and `make lint ty
   deployments and code bugs are messier, and I haven't tested those.
 - The end-to-end comparison uses 36 cases from one application. The ranker alone was also scored on two other systems.
 - Every benchmark case comes with the fault start time. I checked a one-minute error; larger errors are untested.
-- I haven't compared against published methods such as BARO, so I can't say how it stands against them.
-- The API and dashboard use the earlier engine. The newer ranker and agent run from the command line and as an MCP
-  server.
-- The MCP server is tested with a client over stdio on one recorded case and a synthetic one, not with a desktop MCP
+- I compared against BARO's scoring step, which I reimplemented from its description on the same metric windows, not
+  the authors' code and without their preprocessing. It reached top-1 of 0.22 on Online Boutique and 0.03 on Sock Shop,
+  so treat it as a rough baseline and not as a measure of the published method.
+- The signature ranker doesn't carry over to the lab. On 12 runs of the lab's six faults it put the true cause first 6
+  times, against 7 for the heuristic ranker the API and dashboard use, and found it in the top three 10 times against
+  12. The ranker learned from the benchmark's metric names and fault types, and the lab's services are different. The
+  dashboard therefore still uses the heuristic ranker. Setting `TRACEBACK_ENGINE_RANKER=signature` switches the worker
+  over.
+- The agent reaches the newer ranker through the command line and MCP only.
+- The MCP server serves one recorded case at a time. I tested it with a client over stdio, not with a desktop MCP
   client. The n8n workflow has run once end to end against the lab (alert, detection, investigation, report). On that
   run the older engine abstained.
 - There is no authentication, multi-tenancy or hardening. Don't expose it to a network.
