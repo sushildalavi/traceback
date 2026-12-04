@@ -46,6 +46,9 @@ services:
       - "127.0.0.1:8001:8000"
     volumes:
       - tracebackArtifacts:/app/artifacts
+      # The lab runs as a separate project and writes ground truth to the host.
+      - ./artifacts/groundTruth:/app/artifacts/groundTruth:ro
+      - ./evaluations/results:/app/evaluations/results:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s
