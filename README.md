@@ -184,7 +184,8 @@ and intervals are in [`evaluations/results/`](evaluations/results/).
 
 ## Known limitations
 
-- The benchmark covers 36 test cases from one application, so it is not evidence of production-level accuracy.
+- The end-to-end LLM benchmark covers 36 test cases from one application (only the signature ranker was also scored
+  on a second system), so it is not evidence of production-level accuracy.
 - The local LLM is slow and memory-sensitive on 16 GB machines; latency depends heavily on Ollama warm-up, model,
   context and concurrent Docker services.
 - RCAEval is a public benchmark with recorded telemetry, not live multi-tenant production traffic. The laboratory is
