@@ -9,7 +9,16 @@ interface Props {
   onSelect?: (service: string) => void
 }
 
-const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+/** Read a theme colour as rgb(): Cytoscape cannot parse the oklch() values the theme defines. */
+const css = (name: string) => {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!value || !ctx) return value
+  ctx.fillStyle = value
+  ctx.fillRect(0, 0, 1, 1)
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+  return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`
+}
 
 /** Service dependency graph. Edge width follows traffic, colour follows error rate; ranked
  *  candidates get a ring whose weight tracks their rank (a ranking, not a probability). */
