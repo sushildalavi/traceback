@@ -18,7 +18,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(path, { ...init, headers: { 'Content-Type': 'application/json', ...init?.headers } })
   } catch {
-    throw new ApiError(0, 'unreachable', 'The Traceback API is not reachable. Is it running on port 8000?')
+    throw new ApiError(0, 'unreachable', 'The Traceback API is not reachable. Is it running on port 8001?')
   }
   if (!res.ok) {
     const body = await res.json().catch(() => null)
