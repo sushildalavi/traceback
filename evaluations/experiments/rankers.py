@@ -23,6 +23,7 @@ from evaluations.scorers import metrics as scoring
 from tracebackEngine.diagnosticTools.workspace import Workspace
 from tracebackEngine.ingestion.recorded import RecordedTelemetrySource
 from tracebackEngine.investigation.signatureRanker import DEFAULT_MODEL, SignatureRanker, signatureFeatures
+from tracebackEngine.schemas import TimeWindow
 
 
 def maxShift(ws: Workspace) -> list[str]:
@@ -42,6 +43,12 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--suite", required=True)
     parser.add_argument("--split", choices=["test", "all"], default="all")
+    parser.add_argument(
+        "--startOffsetSeconds",
+        type=float,
+        default=0.0,
+        help="move the assumed incident start away from the true injection time (positive = detected late)",
+    )
     args = parser.parse_args()
     slug = "rcaeval-" + args.suite.lower().replace("-", "")
     prepared = Path("evaluations/datasets/prepared") / slug
@@ -52,6 +59,10 @@ async def main() -> None:
     ranks: dict[str, list[int | None]] = {}
     for position, caseId in enumerate(caseIds, 1):
         snapshot, incident = loadCase(Path("evaluations/datasets/raw") / slug / caseId, caseId)
+        if args.startOffsetSeconds:
+            window = incident.window
+            shifted = TimeWindow.fromEpoch(window.startEpoch + args.startOffsetSeconds, window.endEpoch)
+            incident = incident.model_copy(update={"window": shifted})
         ws = await Workspace.load(RecordedTelemetrySource(snapshot), incident)
         orders = {
             "statisticalAnomalyRanking": statisticalOnly(caseId, ws).ranking,
@@ -67,13 +78,15 @@ async def main() -> None:
         values = {"top1": scoring.topK(found, 1), "top3": scoring.topK(found, 3), "mrr": scoring.reciprocalRanks(found)}
         results[method] = {k: scoring.mean(v) for k, v in values.items()}
         results[method]["ci95"] = {k: scoring.bootstrapInterval(v) for k, v in values.items()}
-    out = Path("evaluations/results") / f"rankers-{slug}-{args.split}.json"
+    suffix = f"-offset{args.startOffsetSeconds:+.0f}s" if args.startOffsetSeconds else ""
+    out = Path("evaluations/results") / f"rankers-{slug}-{args.split}{suffix}.json"
     out.write_text(
         json.dumps(
             {
                 "suite": args.suite,
                 "split": args.split,
                 "cases": len(caseIds),
+                "startOffsetSeconds": args.startOffsetSeconds,
                 "revision": manifest["revision"],
                 "results": results,
             },
