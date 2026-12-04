@@ -1,7 +1,7 @@
 # Demo script
 
-About ten minutes. Everything is local. Requires `make demo` (or `make dev` plus the lab) and Ollama with the model
-pulled. On a 16 GB machine export `TRACEBACK_LLM_MIN_FREE_MEMORY_GB=2` before starting.
+About ten minutes. Everything is local. Requires `make demo` (or `TRACEBACK_ENABLE_LAB_CONTROLS=true make dev` plus the
+lab) and Ollama with the model pulled. On a 16 GB machine export `TRACEBACK_LLM_MIN_FREE_MEMORY_GB=2` before starting.
 
 1. **Start.** `make demo`, open http://localhost:3000. The Overview page shows the four lab services with live rates,
    error rates and p95 from Prometheus, and which telemetry sources are available.
