@@ -1,55 +1,92 @@
-# Traceback
+<h1 align="center">🔎 Traceback</h1>
 
-Traceback looks for the root cause of an incident in a microservice system. It reads metrics, traces and logs, ranks the
-services that could be responsible, and has a small local language model check the top suspect against collected
-evidence before anything is reported. If the evidence doesn't support a diagnosis, it says so and stops.
+<p align="center">
+  <b>Who actually broke prod? A local, evidence-backed root-cause investigator for microservices.</b><br>
+  <sub>Runs on your laptop. A 7B model. Zero API keys. Says "I don't know" when it doesn't.</sub>
+</p>
 
-It all runs on one machine: the model is served by Ollama, and the rest is PostgreSQL, Prometheus, Jaeger and Loki. No
-hosted API is involved.
+<p align="center">
+  <a href="https://github.com/sushildalavi/traceback/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sushildalavi/traceback/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-blue">
+  <img alt="TypeScript" src="https://img.shields.io/badge/dashboard-TypeScript-3178c6">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
+</p>
 
-This is a personal research project. I built it to find out how far a 7B model gets on root-cause analysis, and what it
-takes to make the answers trustworthy. It has not been run on production traffic.
+<p align="center">
+  <img src="docs/images/dashboard-investigation.png" alt="An investigation in the Traceback dashboard" width="860">
+</p>
 
-## The problem
+## Why this exists
 
-When a service in a call chain slows down, the services that call it slow down too. The service with the loudest
-dashboard is usually a victim, not the cause. A language model given a pile of telemetry tends to blame whichever
-service shows up most often, which is often the wrong one.
+Picture a call chain. The payment service gets slow. Checkout calls payment, so checkout gets slow. The frontend calls
+checkout, so now the frontend is on fire, and that's the graph everyone stares at.
 
-## What I found
+The loudest dashboard is almost never the culprit. It's a victim. And if you hand a language model a pile of telemetry,
+it tends to blame whoever shows up most often, which is the victim again, now with confidence.
+
+I wanted to know how far a small local model can get at this, and what it takes to trust the answer. Turns out the
+interesting part isn't the model.
+
+## TL;DR
+
+- A **plain statistical ranker** does most of the work. Per service, it measures how far each metric moved once the
+  fault started (CPU, memory, disk, sockets, latency, errors, request rate) and a logistic regression turns that into a
+  ranking.
+- The **language model verifies instead of guessing.** It pulls evidence on the top suspect through read-only tools. The
+  diagnosis only stands if that evidence shows an anomaly on the blamed service. Otherwise Traceback abstains.
+- On 36 held-out cases the ranker puts the true cause **first 94% of the time** and in the top three every time.
+- It's a personal research project. It has never seen production traffic, and there is no auth, so keep it off the
+  open internet.
+
+## Does it work?
 
 I tested on [RCAEval](https://github.com/phamquiluan/RCAEval), a public benchmark of microservice incidents with known
-root causes. The first design let the language model drive the investigation. It matched asking the model
-directly on top-1 accuracy and took about seven times as long. Adding the model to the pipeline wasn't what helped.
+causes. Held-out results for the signature ranker, no language model involved:
 
-What helped was a plain statistical ranker. For each service it measures how far every metric (CPU, memory, disk,
-sockets, latency, errors, request rate) moved after the fault began, and a logistic regression trained on a few dozen
-labelled incidents turns those shifts into a ranking. The language model's job changed from deciding to checking: it
-pulls evidence about the top suspect through read-only tools and the answer is kept only if that evidence shows an
-anomaly on the blamed service.
-
-![Top-1 accuracy of each approach on 36 held-out cases](docs/images/methods.png)
-
-Letting the model overrule the ranker (orange) was worse than either on its own. Having the ranker decide and the model
-verify gets most of the ranker's accuracy and adds an explanation with cited evidence, and it abstained on 3 of the 36
-cases. Of the 33 it answered, 31 were right. The agent still doesn't beat the ranker on accuracy. I tuned the agent
-after seeing its first result on these same 36 cases, so its 0.86 is somewhat optimistic.
-
-The ranker was fitted on one application (Online Boutique). I then scored it on two other systems it had never seen.
+| System | Cases | Top-1 | Top-3 |
+|---|---|---|---|
+| Online Boutique (fitted here, test split) | 36 | **0.944** | 1.000 |
+| Sock Shop (never seen) | 90 | **0.967** | 0.989 |
+| Train Ticket (never seen, dozens of services) | 90 | **0.756** | 0.900 |
 
 ![Signature ranker on three benchmark systems](docs/images/systems.png)
 
-It holds up on Sock Shop (RE2-SS) but not as well on Train Ticket (RE2-TT), the largest of the three with dozens of services:
-top-1 falls to 0.76, though the true cause is in the top three 90% of the time. The ranker doesn't transfer evenly.
+My first design let the model drive the whole investigation. It tied with just asking the model directly and took about
+seven times as long. Adding an LLM to the pipeline was not the thing that helped. The ranker was.
 
-Two checks guard against the result being an artifact. First, ranking a window that ends before the fault starts, where
-there is nothing to find, gives 0.03 top-1 on RE2-OB and 0.08 on RE2-SS, which is chance for a dozen services.
-So the ranker isn't reading the answer from somewhere it shouldn't. Second, every method in the benchmark is told when
-the fault started. A real system has to detect that, so I shifted the start time by a minute each way:
+So the model got a new job. Letting it overrule the ranker was worse than either on its own. Letting the ranker decide
+and the model check gets most of the ranker's accuracy, and adds an explanation with cited evidence. It abstained on 3
+of the 36 cases and was right on 31 of the 33 it answered. It still doesn't beat the ranker on raw accuracy, and I tuned
+the agent after seeing its first score on those same cases, so treat its 0.86 as a little optimistic.
+
+![Top-1 accuracy of each approach on 36 held-out cases](docs/images/methods.png)
+
+### Did I fool myself?
+
+I tried hard to. Two checks:
+
+1. **Placebo window.** Rank a window that ends *before* the fault, where there's nothing to find. Top-1 is 0.03 on
+   Online Boutique and 0.08 on Sock Shop. That's chance. The ranker isn't peeking at anything it shouldn't.
+2. **Wrong start time.** Every benchmark case tells you when the fault began; real life doesn't. Shifting the start by a
+   minute each way:
 
 ![Ranker accuracy when the start time is wrong](docs/images/robustness.png)
 
-With the start 60 seconds late, top-1 on RE2-SS drops from 0.97 to 0.87. With it 60 seconds early, it is 0.94.
+A minute late costs Sock Shop about ten points (0.97 to 0.87). A minute early barely matters (0.94).
+
+### Versus BARO
+
+I also wrote a quick version of [BARO](https://github.com/phamquiluan/RCAEval)'s scoring step as a baseline. It's my
+reimplementation from the paper's description, not the authors' code, so read it as a rough yardstick and not a verdict
+on the real thing. It lands at 0.22, 0.03 and 0.30 top-1 on the three systems above, against 0.94, 0.97 and 0.76 for the
+signature ranker.
+
+### And on the lab?
+
+Benchmarks are one thing, my own fault-injection lab is another. The ranker learned on benchmark metric names and fault
+types, and it doesn't transfer to the lab's services: over 12 runs it found the true cause first 6 times, against 7 for
+the simpler heuristic ranker. So the dashboard still runs the heuristic by default. Want to try the new one anyway? Set
+`TRACEBACK_ENGINE_RANKER=signature`.
 
 ## How it works
 
@@ -62,41 +99,41 @@ flowchart LR
   V --> O[Diagnosis or abstention]
 ```
 
-- Anomaly detection scores each metric against a healthy baseline and groups related symptoms into one incident.
-- The ranker orders services by how likely each is to be the cause, with the contribution of each signal recorded.
-- The agent is a LangGraph graph around the local model. It can call ten typed, read-only tools (metrics, traces,
-  dependency graph, log templates, deployments, configuration). It cannot run commands or read arbitrary files.
-- Verification checks that every cited piece of evidence exists, belongs to the incident and shows an anomaly on the
-  blamed service. Anything else becomes an abstention.
-- Log lines and source code are passed to the model as quoted data and never as instructions.
+- **Anomaly detection** scores each metric against a healthy baseline and groups related symptoms into one incident.
+- **The ranker** orders services by how likely each is to be the cause, and records what each signal contributed.
+- **The agent** is a LangGraph graph around the local model. It gets ten typed, read-only tools: metrics, traces, the
+  dependency graph, log templates, deployments, config. It can't run commands or read arbitrary files.
+- **Verification** checks that every piece of cited evidence exists, belongs to this incident, and shows an anomaly on
+  the blamed service. Anything else becomes an abstention.
+- Log lines and source code reach the model as quoted data, never as instructions.
 
-Around the engine there is a FastAPI service with live event streaming, a PostgreSQL job queue for investigations, a React
-dashboard, and a small fault-injection lab (four services, instrumented with OpenTelemetry) for producing incidents
-with known causes. The diagnostic tools are also exposed through a Model Context Protocol server, and there is an n8n
-workflow for starting an investigation from an alert.
+Around that sits a FastAPI service with live event streaming, a PostgreSQL job queue, a React dashboard, and a small
+fault-injection lab (four services, instrumented with OpenTelemetry) that produces incidents with known causes. The
+tools are also exposed over the Model Context Protocol, and there's an n8n workflow that starts an investigation from an
+alert. Both work end to end on my machine; I've run the n8n flow once against the lab and tested MCP with a stdio
+client, not a desktop app.
 
 ## The dashboard
 
-The React dashboard shows what the system does as it does it. An incident page has the dependency graph rebuilt from
-traces and the metrics around the fault window.
+An incident page rebuilds the dependency graph from traces and shows the metrics around the fault window.
 
 ![Incident page](docs/images/dashboard-incident.png)
 
-The investigation page shows the ranked candidates, the competing hypotheses, each tool call with the evidence it
-produced, and the final diagnosis with its confidence. This one is from a real run of the lab's slow-payment fault. The
-model made no tool calls in that run, so the diagnosis comes from the ranking alone, and the page says the mechanism is
-not determined.
+The investigation page is where the story unfolds: ranked candidates, competing hypotheses, every tool call with the
+evidence it produced, and the final diagnosis with a confidence. This one is a real run of the lab's slow-payment fault.
+The model made no tool calls in that run, so the diagnosis rests on the ranking alone, and the page says plainly that the
+mechanism isn't determined. I like that it admits it.
 
 ![Investigation page](docs/images/dashboard-investigation.png)
 
-An evaluation page lists every benchmark run, including the checks above.
+There's also an evaluation page that lists every benchmark run, checks included.
 
 ![Evaluation page](docs/images/dashboard-evaluation.png)
 
-## Running it
+## Run it
 
-You need Docker, [uv](https://docs.astral.sh/uv/), pnpm and [Ollama](https://ollama.com). I developed it on an M3
-MacBook Air with 16 GB of memory.
+You need Docker, [uv](https://docs.astral.sh/uv/), pnpm and [Ollama](https://ollama.com). I built it on an M3 MacBook
+Air with 16 GB, so it isn't picky.
 
 ```bash
 make setup      # dependencies, and pulls qwen2.5:7b-instruct
@@ -105,14 +142,15 @@ make dev        # database in Docker; API, worker and web app on the host
 make demo       # adds the fault lab and the telemetry stack
 ```
 
-Open http://localhost:5173 for `make dev`, or http://localhost:3000 for `make demo`. In the demo, run a fault from the
-Laboratory page, scan for incidents, start an investigation and watch it work. The real cause is shown only after the
-investigation ends.
+Open http://localhost:5173 for `make dev`, or http://localhost:3000 for `make demo`. In the demo, trigger a fault on the
+Laboratory page, scan for incidents, start an investigation and watch it think. The real cause stays hidden until the
+investigation ends, no peeking.
 
-A 7B model needs about 5 GB. On a 16 GB machine running Docker as well, macOS may report less free memory than the
-model gateway requires. Lower it with `TRACEBACK_LLM_MIN_FREE_MEMORY_GB=2`, or use a smaller model.
+A 7B model wants about 5 GB. With Docker also running on a 16 GB machine, macOS may report less free memory than the
+model gateway insists on. Lower the bar with `TRACEBACK_LLM_MIN_FREE_MEMORY_GB=2`, or use a smaller model.
 
-To reproduce the benchmark numbers:
+<details>
+<summary>Reproduce the benchmark numbers</summary>
 
 ```bash
 uv run python -m scripts.prepareRcaeval --suite RE2-OB --seed 0
@@ -120,27 +158,9 @@ uv run python -m evaluations.experiments.rankers --suite RE2-OB --split test --m
 uv run --extra agent python -m evaluations.experiments.agent --suite RE2-OB --split test
 ```
 
-Tests: `make test`, `make test-integration` (needs PostgreSQL) and `make lint typecheck`.
+</details>
 
-## Limitations
-
-- The benchmark faults are injected, and most of them (CPU, memory, disk, network) leave a clear trace in metrics. Bad
-  deployments and code bugs are messier, and I haven't tested those.
-- The end-to-end comparison uses 36 cases from one application. The ranker alone was also scored on two other systems.
-- Every benchmark case comes with the fault start time. I checked a one-minute error; larger errors are untested.
-- I compared against BARO's scoring step, which I reimplemented from its description on the same metric windows, not
-  the authors' code and without their preprocessing. It reached top-1 of 0.22 on Online Boutique, 0.03 on Sock Shop and 0.30 on Train Ticket (against
-  0.94, 0.97 and 0.76 for the signature ranker), so treat it as a rough baseline and not as a measure of the published method.
-- The signature ranker doesn't carry over to the lab. On 12 runs of the lab's six faults it put the true cause first 6
-  times, against 7 for the heuristic ranker the API and dashboard use, and found it in the top three 10 times against
-  12. The ranker learned from the benchmark's metric names and fault types, and the lab's services are different. The
-  dashboard therefore still uses the heuristic ranker. Setting `TRACEBACK_ENGINE_RANKER=signature` switches the worker
-  over.
-- The agent reaches the newer ranker through the command line and MCP only.
-- The MCP server serves one recorded case at a time. I tested it with a client over stdio, not with a desktop MCP
-  client. The n8n workflow has run once end to end against the lab (alert, detection, investigation, report). On that
-  run the older engine abstained.
-- There is no authentication, multi-tenancy or hardening. Don't expose it to a network.
+Tests: `make test`, `make test-integration` (needs PostgreSQL), and `make lint typecheck`.
 
 ## License
 
