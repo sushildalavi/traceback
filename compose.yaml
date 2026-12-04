@@ -35,6 +35,8 @@ services:
       TRACEBACK_LOKI_URL: http://host.docker.internal:3100
       TRACEBACK_LAB_CONTROL_URL: http://host.docker.internal:8090
       TRACEBACK_ENABLE_LAB_CONTROLS: ${TRACEBACK_ENABLE_LAB_CONTROLS:-false}
+      TRACEBACK_LLM_MODEL: ${TRACEBACK_LLM_MODEL:-qwen2.5:7b-instruct}
+      TRACEBACK_LLM_MIN_FREE_MEMORY_GB: ${TRACEBACK_LLM_MIN_FREE_MEMORY_GB:-6}
       TRACEBACK_CORS_ORIGINS: '["http://localhost:5173","http://localhost:3000"]'
     extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
