@@ -4,7 +4,8 @@
 
 The signature ranker proposes candidates, the model chooses read-only tools to confirm or overturn
 that order, and the final step is deterministic: a diagnosis is kept only if it cites collected
-evidence showing something anomalous on the service it blames. Otherwise the agent abstains.
+evidence showing something anomalous on the service it blames. Otherwise the agent abstains. A verdict
+that cannot be parsed is reported as invalid, not as an abstention.
 
 Tool calls per turn and total evidence shown are capped so the history stays within a small model context.
 """
@@ -48,7 +49,7 @@ class AgentState(TypedDict, total=False):
     toolCalls: list[dict[str, Any]]
     steps: int
     verdict: Verdict | None
-    outcome: str  # "diagnosed" | "abstained"
+    outcome: str  # "diagnosed" | "abstained" | "invalid"
     reason: str
 
 
@@ -81,7 +82,7 @@ def buildAgent(
     tools = registry or defaultRegistry().without("inspectSourceCode")
     scorer = ranker or SignatureRanker.load(DEFAULT_MODEL)
     caller = model.bind_tools(_toolSpecs(tools))
-    judge = model.with_structured_output(Verdict)
+    judge = model.with_structured_output(Verdict, include_raw=True)
 
     async def rank(state: AgentState) -> AgentState:
         candidates = [c.service for c in scorer.rank(signatureFeatures(ws))[:5]]
@@ -146,8 +147,11 @@ def buildAgent(
             f"Candidates: {', '.join(state['candidates'])}\nCollected evidence:\n{listing or '(none)'}\n"
             "Name the root cause service and cite evidence ids from this list."
         )
+        answer: Any = await judge.ainvoke([SystemMessage(SYSTEM), HumanMessage(question)])
         try:
-            verdict = Verdict.model_validate(await judge.ainvoke([SystemMessage(SYSTEM), HumanMessage(question)]))
+            if answer["parsing_error"] is not None:
+                raise ValueError(answer["parsing_error"])
+            verdict = Verdict.model_validate(answer["parsed"])
         except ValueError as exc:  # unparseable model output
             return {"verdict": None, "reason": f"model gave no valid verdict: {str(exc)[:160]}"}
         return {"verdict": verdict}
@@ -155,7 +159,7 @@ def buildAgent(
     async def verify(state: AgentState) -> AgentState:
         verdict = state.get("verdict")
         if verdict is None:
-            return {"outcome": "abstained", "reason": state.get("reason") or "model gave no valid verdict"}
+            return {"outcome": "invalid", "reason": state.get("reason") or "model gave no valid verdict"}
         cited = [state["evidence"][i] for i in verdict.evidenceIds if i in state["evidence"]]
         if len(cited) < len(verdict.evidenceIds):
             return {"outcome": "abstained", "reason": "cited evidence that was never collected"}

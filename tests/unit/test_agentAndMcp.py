@@ -18,13 +18,15 @@ from tracebackEngine.ingestion.recorded import RecordedTelemetrySource
 
 
 class FakeModel(GenericFakeChatModel):
-    verdict: Verdict
+    verdict: Verdict | None  # None stands for unparseable output
 
     def bind_tools(self, tools, **kwargs):
         return self
 
     def with_structured_output(self, schema, **kwargs):
-        return RunnableLambda(lambda _: self.verdict)
+        error = None if self.verdict else ValueError("not json")
+        raw = AIMessage(content="", usage_metadata={"input_tokens": 900, "output_tokens": 1, "total_tokens": 901})
+        return RunnableLambda(lambda _: {"raw": raw, "parsed": self.verdict, "parsing_error": error})
 
 
 @pytest.fixture
@@ -40,7 +42,7 @@ async def workspace(tmp_path):
     return await Workspace.load(RecordedTelemetrySource(snapshot), incident)
 
 
-def model(verdict: Verdict, *replies: AIMessage) -> FakeModel:
+def model(verdict: Verdict | None, *replies: AIMessage) -> FakeModel:
     return FakeModel(messages=iter(replies), verdict=verdict)
 
 
@@ -65,6 +67,11 @@ async def test_agent_stops_at_the_step_limit(workspace):
     verdict = Verdict(service="pay", mechanism="cpu", evidenceIds=[])
     state = await buildAgent(workspace, model(verdict, *calls), maxSteps=2).ainvoke({})
     assert len(state["toolCalls"]) == 2
+
+
+async def test_agent_marks_an_unparseable_verdict_invalid(workspace):
+    state = await buildAgent(workspace, model(None, AIMessage(content="done"))).ainvoke({})
+    assert state["outcome"] == "invalid" and "not json" in state["reason"]
 
 
 async def test_mcp_lists_and_calls_read_only_tools(workspace):
