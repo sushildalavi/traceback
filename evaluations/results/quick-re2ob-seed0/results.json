@@ -1,0 +1,133 @@
+{
+  "runId": "quick-re2ob-seed0",
+  "suite": "quick",
+  "modelId": "ollama:qwen2.5:7b-instruct",
+  "status": "completed",
+  "startedAt": "2026-12-02T06:06:44.706223+00:00",
+  "finishedAt": "2026-12-02T08:44:25.269119+00:00",
+  "hardware": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "chip": "Apple M3",
+    "cpuCountLogical": 8,
+    "memoryGb": 16.0,
+    "python": "3.12.16"
+  },
+  "config": {
+    "dataset": "phamquiluan/RCAEval RE2-OB",
+    "datasetRevision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+    "split": "test",
+    "caseCount": 6,
+    "seed": 0,
+    "temperature": 0.0,
+    "modelSeed": 0,
+    "contextTokens": 8192,
+    "budget": {
+      "maxDurationSeconds": 300.0,
+      "maxToolCalls": 12,
+      "maxModelInvocations": 10,
+      "maxPromptTokens": 6000,
+      "maxGeneratedTokens": 1024,
+      "maxRetries": 2,
+      "maxResultBytes": 16000
+    },
+    "methods": [
+      "statisticalAnomalyRanking",
+      "statisticalGraphRanking",
+      "llmOnly",
+      "tracebackFull"
+    ],
+    "calibrationCases": 0
+  },
+  "note": "Methods and ablations not listed in this run were not executed. The incident window starts at the dataset's inject_time; service labels are used only by scorers.",
+  "results": [
+    {
+      "method": "statisticalAnomalyRanking",
+      "metrics": {
+        "top1": 0.5,
+        "top3": 1.0,
+        "mrr": 0.7222222222222223,
+        "evidencePrecision": null,
+        "abstentionRate": null,
+        "selectiveAccuracy": null,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 19.5856820208719,
+        "latencyP95Seconds": 49.80439232324716,
+        "inputTokensPerCase": null
+      },
+      "denominators": {
+        "cases": 6,
+        "answered": 6,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 0
+      }
+    },
+    {
+      "method": "statisticalGraphRanking",
+      "metrics": {
+        "top1": 0.5,
+        "top3": 1.0,
+        "mrr": 0.7222222222222222,
+        "evidencePrecision": null,
+        "abstentionRate": null,
+        "selectiveAccuracy": null,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 19.610740666510537,
+        "latencyP95Seconds": 49.829177906387486,
+        "inputTokensPerCase": null
+      },
+      "denominators": {
+        "cases": 6,
+        "answered": 6,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 0
+      }
+    },
+    {
+      "method": "llmOnly",
+      "metrics": {
+        "top1": 0.6666666666666666,
+        "top3": 1.0,
+        "mrr": 0.8055555555555555,
+        "evidencePrecision": null,
+        "abstentionRate": null,
+        "selectiveAccuracy": null,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 25.445753208361566,
+        "latencyP95Seconds": 56.25952445867006,
+        "inputTokensPerCase": 493.0
+      },
+      "denominators": {
+        "cases": 6,
+        "answered": 6,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 0
+      }
+    },
+    {
+      "method": "tracebackFull",
+      "metrics": {
+        "top1": 0.6666666666666666,
+        "top3": 1.0,
+        "mrr": 0.8333333333333334,
+        "evidencePrecision": 0.5882352941176471,
+        "abstentionRate": 0.16666666666666666,
+        "selectiveAccuracy": 0.8,
+        "brier": null,
+        "ece": null,
+        "latencyP50Seconds": 132.74799566646107,
+        "latencyP95Seconds": 194.87300567736384,
+        "inputTokensPerCase": 15314.333333333334
+      },
+      "denominators": {
+        "cases": 6,
+        "answered": 5,
+        "withCalibratedProbability": 0,
+        "withErrorOrBudgetExhaustion": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "runId": "quick-re2ob-seed0",
+  "methods": [
+    {
+      "method": "statisticalAnomalyRanking",
+      "confidenceIntervals95": {
+        "top1": [
+          0.16666666666666666,
+          0.8333333333333334
+        ],
+        "top3": [
+          1.0,
+          1.0
+        ],
+        "mrr": [
+          0.5,
+          0.9166666666666666
+        ]
+      },
+      "unsupportedClaimRate": null,
+      "claims": {
+        "total": 0,
+        "supported": 0
+      },
+      "generatedTokensPerCase": null,
+      "meanCpuSeconds": 0.0008075733333268905,
+      "peakRssMb": 221.578125,
+      "faultTypeAccuracyKeywordHeuristic": null,
+      "faultTypeDenominator": 0,
+      "errors": [],
+      "cases": [
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 19.42
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 58.06
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 19.55
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 3,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 19.62
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 16.41
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 25.05
+        }
+      ]
+    },
+    {
+      "method": "statisticalGraphRanking",
+      "confidenceIntervals95": {
+        "top1": [
+          0.16666666666666666,
+          0.8333333333333334
+        ],
+        "top3": [
+          1.0,
+          1.0
+        ],
+        "mrr": [
+          0.5,
+          0.9166666666666666
+        ]
+      },
+      "unsupportedClaimRate": null,
+      "claims": {
+        "total": 0,
+        "supported": 0
+      },
+      "generatedTokensPerCase": null,
+      "meanCpuSeconds": 0.027161354666665954,
+      "peakRssMb": 229.578125,
+      "faultTypeAccuracyKeywordHeuristic": null,
+      "faultTypeDenominator": 0,
+      "errors": [],
+      "cases": [
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 19.45
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 58.09
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "frontend-external",
+          "abstained": false,
+          "latencySeconds": 19.57
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 19.65
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 16.45
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 25.06
+        }
+      ]
+    },
+    {
+      "method": "llmOnly",
+      "confidenceIntervals95": {
+        "top1": [
+          0.3333333333333333,
+          1.0
+        ],
+        "top3": [
+          1.0,
+          1.0
+        ],
+        "mrr": [
+          0.5833333333333334,
+          1.0
+        ]
+      },
+      "unsupportedClaimRate": null,
+      "claims": {
+        "total": 0,
+        "supported": 0
+      },
+      "generatedTokensPerCase": 42.5,
+      "meanCpuSeconds": 0.017566351999999934,
+      "peakRssMb": 232.984375,
+      "faultTypeAccuracyKeywordHeuristic": 0.16666666666666666,
+      "faultTypeDenominator": 6,
+      "errors": [],
+      "cases": [
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 21.66
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 3,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 65.15
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 24.11
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 2,
+          "predicted": "frontend",
+          "abstained": false,
+          "latencySeconds": 26.78
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 19.44
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 29.58
+        }
+      ]
+    },
+    {
+      "method": "tracebackFull",
+      "confidenceIntervals95": {
+        "top1": [
+          0.3333333333333333,
+          1.0
+        ],
+        "top3": [
+          1.0,
+          1.0
+        ],
+        "mrr": [
+          0.6666666666666666,
+          1.0
+        ]
+      },
+      "unsupportedClaimRate": 0.4117647058823529,
+      "claims": {
+        "total": 17,
+        "supported": 10
+      },
+      "generatedTokensPerCase": 1056.3333333333333,
+      "meanCpuSeconds": 24.504770117333322,
+      "peakRssMb": 328.921875,
+      "faultTypeAccuracyKeywordHeuristic": 0.4,
+      "faultTypeDenominator": 5,
+      "errors": [
+        {
+          "caseId": "case_c13d8ba95d",
+          "error": "maxModelInvocations"
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "error": "maxModelInvocations"
+        }
+      ],
+      "cases": [
+        {
+          "caseId": "case_9f451123c7",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 76.09
+        },
+        {
+          "caseId": "case_ba00a1784f",
+          "goldService": "currencyservice",
+          "rank": 2,
+          "predicted": "recommendationservice",
+          "abstained": true,
+          "latencySeconds": 150.3
+        },
+        {
+          "caseId": "case_c13d8ba95d",
+          "goldService": "emailservice",
+          "rank": 1,
+          "predicted": "emailservice",
+          "abstained": false,
+          "latencySeconds": 198.97
+        },
+        {
+          "caseId": "case_c8677461c3",
+          "goldService": "recommendationservice",
+          "rank": 1,
+          "predicted": "recommendationservice",
+          "abstained": false,
+          "latencySeconds": 115.2
+        },
+        {
+          "caseId": "case_ccd72ff820",
+          "goldService": "checkoutservice",
+          "rank": 1,
+          "predicted": "checkoutservice",
+          "abstained": false,
+          "latencySeconds": 107.01
+        },
+        {
+          "caseId": "case_f1ac2dbd2c",
+          "goldService": "emailservice",
+          "rank": 2,
+          "predicted": "adservice",
+          "abstained": false,
+          "latencySeconds": 182.59
+        }
+      ]
+    }
+  ]
+}
