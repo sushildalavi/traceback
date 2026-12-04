@@ -141,7 +141,8 @@ make benchmark          # standard suite with baselines and ablations
 ```
 
 Datasets are downloaded by `scripts/prepareRcaeval.py` from the official Hugging Face dataset (MIT) and are never
-committed. Case IDs are anonymised before they reach the engine; labels are read only by scorers.
+committed. Case IDs are anonymised before they reach the engine; labels are used for scoring, case
+selection and fitting on development splits, and are never given to the engine at inference time.
 
 ## Results
 
