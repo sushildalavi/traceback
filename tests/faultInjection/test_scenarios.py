@@ -126,7 +126,8 @@ async def test_scenarioProducesMeaningfulAndCleanTelemetry(controlUrl, scenarioI
     source = liveSource()
     try:
         metrics = await source.getMetricSeries(window)
-        faultWindow = TimeWindow.fromEpoch(f0, f1)
+        # stop 2 s before the revert: a request in flight when the override is lifted legitimately exports
+        faultWindow = TimeWindow.fromEpoch(f0, f1 - 2)
 
         def m(service: str, metric: str, t0: float, t1: float) -> list[float]:
             return pick(metrics, service, metric, t0, t1)
