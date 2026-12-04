@@ -8,7 +8,8 @@ lab) and Ollama with the model pulled. On a 16 GB machine export `TRACEBACK_LLM_
 2. **Healthy graph.** Open an existing incident, or skip ahead; the topology panel shows the dependency graph
    reconstructed from traces (gateway to checkout to inventory and payment, checkout and inventory to PostgreSQL).
 3. **Inject a failure.** Laboratory page, pick `downstreamLatency`, Run. A run drives synthetic traffic through a
-   healthy baseline, the fault, then recovery. The page deliberately does not say where the fault is.
+   healthy baseline, the fault, then recovery. The scenario description names the slow
+   service; the investigation engine never sees it.
 4. **Observe.** Overview shows p95 and error rate climbing on several services.
 5. **Detect.** After the fault window, Incidents, "Scan live telemetry". Downstream symptoms are grouped into one
    incident.
