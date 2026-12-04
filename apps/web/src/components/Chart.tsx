@@ -3,10 +3,9 @@ import { GridComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, T
 import * as echarts from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { useEffect, useRef } from 'react'
+import { palette } from '@/lib/palette'
 
 echarts.use([LineChart, BarChart, GridComponent, TooltipComponent, LegendComponent, MarkAreaComponent, MarkLineComponent, CanvasRenderer])
-
-export const palette = ['#5b8def', '#e0a43a', '#4fb286', '#c96f9f', '#8f7be0', '#d9665a']
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
