@@ -84,6 +84,9 @@ Open http://localhost:5173. Without the lab you can still load recorded incident
 make seed-recorded
 ```
 
+No recorded bundles ship with the repository. First export a completed investigation with
+`uv run python -m scripts.recordedIncidents export <investigationId>`.
+
 ### Hardware notes
 
 A 7B model at Q4 needs about 5 GB. The model gateway refuses to load a model when free memory is below
@@ -98,8 +101,8 @@ the isolated laboratory controls for both Compose projects. See
 [docs/demo.md](docs/demo.md) for the scripted walkthrough: healthy graph, inject a fault, detect, investigate,
 inspect hypotheses and evidence, reveal ground truth, reset.
 
-Recorded mode (`make seed-recorded`) loads genuine completed investigations. They are labelled "recorded" in the UI and
-their event logs are the originals; nothing is regenerated or faked.
+Recorded mode (`make seed-recorded`) loads investigations you have exported yourself. They are labelled "recorded" in
+the UI and their event logs are the originals; nothing is regenerated or faked.
 
 ## LangGraph agent and MCP server (optional)
 
