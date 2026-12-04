@@ -40,7 +40,8 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
     ports:
-      - "127.0.0.1:8000:8000"
+      # Host port 8001 avoids colliding with common local API services; the container still listens on 8000.
+      - "127.0.0.1:8001:8000"
     volumes:
       - tracebackArtifacts:/app/artifacts
     healthcheck:
