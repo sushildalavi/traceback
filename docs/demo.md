@@ -6,7 +6,7 @@ lab) and Ollama with the model pulled. On a 16 GB machine export `TRACEBACK_LLM_
 1. **Start.** `make demo`, open http://localhost:3000. The Overview page shows the four lab services with live rates,
    error rates and p95 from Prometheus, and which telemetry sources are available.
 2. **Healthy graph.** Open an existing incident, or skip ahead; the topology panel shows the dependency graph
-   reconstructed from traces (gateway to checkout to inventory and payment, payment/inventory to PostgreSQL).
+   reconstructed from traces (gateway to checkout to inventory and payment, checkout and inventory to PostgreSQL).
 3. **Inject a failure.** Laboratory page, pick `downstreamLatency`, Run. A run drives synthetic traffic through a
    healthy baseline, the fault, then recovery. The page deliberately does not say where the fault is.
 4. **Observe.** Overview shows p95 and error rate climbing on several services.
