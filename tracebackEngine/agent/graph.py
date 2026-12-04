@@ -6,7 +6,7 @@ The signature ranker proposes candidates, the model chooses read-only tools to c
 that order, and the final step is deterministic: a diagnosis is kept only if it cites collected
 evidence showing something anomalous on the service it blames. Otherwise the agent abstains.
 
-Tool calls per turn are capped so the history stays within a small model context.
+Tool calls per turn and total evidence shown are capped so the history stays within a small model context.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ SYSTEM = (
     "Call one tool at a time and stop calling tools once you have enough evidence."
 )
 MAX_CALLS_PER_TURN = 2
+MAX_EVIDENCE = 32  # distinct items shown to the model across one investigation
 
 
 class Verdict(BaseModel):
@@ -117,7 +118,12 @@ def buildAgent(
                 }
                 for e in result.evidence
             ]
-            evidence.update({str(e["id"]): e for e in found})
+            shown: list[dict[str, Any]] = []
+            for item in found:  # only evidence the model was shown can be cited
+                key = str(item["id"])
+                if key in evidence or len(evidence) < MAX_EVIDENCE:
+                    evidence[key] = item
+                    shown.append(item)
             log.append(
                 {
                     "tool": call["name"],
@@ -126,7 +132,9 @@ def buildAgent(
                     "durationMs": round(result.durationMs, 1),
                 }
             )
-            body = {"summary": result.summary, "error": result.error, "evidence": found}
+            body: dict[str, Any] = {"summary": result.summary, "error": result.error, "evidence": shown}
+            if len(shown) < len(found):
+                body["omittedEvidence"] = len(found) - len(shown)
             replies.append(ToolMessage(json.dumps(body), tool_call_id=call["id"]))
         return {"messages": replies, "evidence": evidence, "toolCalls": log}
 
