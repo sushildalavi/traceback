@@ -1,0 +1,77 @@
+import json
+
+import pytest
+
+pytest.importorskip("langgraph")
+pytest.importorskip("mcp")
+
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
+
+from apps.mcp.server import RANK_TOOL, buildServer, callTool, toolList
+from evaluations.adapters.rcaeval import loadCase
+from tracebackEngine.agent.graph import Verdict, buildAgent
+from tracebackEngine.diagnosticTools.registry import defaultRegistry
+from tracebackEngine.diagnosticTools.workspace import Workspace
+from tracebackEngine.ingestion.recorded import RecordedTelemetrySource
+
+
+class FakeModel(GenericFakeChatModel):
+    verdict: Verdict
+
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+    def with_structured_output(self, schema, **kwargs):
+        return RunnableLambda(lambda _: self.verdict)
+
+
+@pytest.fixture
+async def workspace(tmp_path):
+    pandas = pytest.importorskip("pandas")
+    times = list(range(1000, 1400, 5))
+    after = [t >= 1200 for t in times]
+    pandas.DataFrame(
+        {"time": times, "pay_cpu": [90.0 if a else 5.0 for a in after], "web_cpu": [5.0] * len(times)}
+    ).to_parquet(tmp_path / "metrics.parquet")
+    (tmp_path / "inject_time.txt").write_text("1200")
+    snapshot, incident = loadCase(tmp_path, "case_test")
+    return await Workspace.load(RecordedTelemetrySource(snapshot), incident)
+
+
+def model(verdict: Verdict, *replies: AIMessage) -> FakeModel:
+    return FakeModel(messages=iter(replies), verdict=verdict)
+
+
+async def test_agent_runs_tools_and_rejects_invented_evidence(workspace):
+    call = AIMessage(content="", tool_calls=[{"name": "getAnomalousMetrics", "args": {}, "id": "1"}])
+    verdict = Verdict(service="pay", mechanism="cpu", evidenceIds=["ev_invented"])
+    state = await buildAgent(workspace, model(verdict, call, AIMessage(content="done"))).ainvoke({})
+    assert [c["tool"] for c in state["toolCalls"]] == ["getAnomalousMetrics"]
+    assert state["outcome"] == "abstained" and "never collected" in state["reason"]
+
+
+async def test_agent_abstains_without_supporting_evidence(workspace):
+    verdict = Verdict(service="pay", mechanism="cpu", evidenceIds=[])
+    state = await buildAgent(workspace, model(verdict, AIMessage(content="done"))).ainvoke({})
+    assert state["outcome"] == "abstained"
+
+
+async def test_agent_stops_at_the_step_limit(workspace):
+    calls = [
+        AIMessage(content="", tool_calls=[{"name": "getAnomalousMetrics", "args": {}, "id": str(i)}]) for i in range(5)
+    ]
+    verdict = Verdict(service="pay", mechanism="cpu", evidenceIds=[])
+    state = await buildAgent(workspace, model(verdict, *calls), maxSteps=2).ainvoke({})
+    assert len(state["toolCalls"]) == 2
+
+
+async def test_mcp_lists_and_calls_read_only_tools(workspace):
+    registry = defaultRegistry().without("inspectSourceCode")
+    names = [t.name for t in toolList(registry)]
+    assert RANK_TOOL in names and "inspectSourceCode" not in names
+    assert json.loads(await callTool(workspace, registry, RANK_TOOL, {}))
+    with pytest.raises(ValueError):
+        await callTool(workspace, registry, "inspectSourceCode", {})
+    assert buildServer(workspace).name == "traceback"
