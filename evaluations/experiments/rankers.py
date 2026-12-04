@@ -19,6 +19,7 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -44,6 +45,26 @@ def maxShift(ws: Workspace) -> list[str]:
         q1, median, q3 = np.percentile(before, [25, 50, 75])
         score = float(np.max(np.abs(after - median)) / max(q3 - q1, 0.01 * abs(median), 1e-9))
         scores[service] = max(score, scores.get(service, 0.0))
+    return sorted(scores, key=lambda s: (-scores[s], s))
+
+
+def baro(ws: Workspace) -> list[str]:
+    """BARO's scoring step (Pham et al., FSE 2024) as in the RCAEval reference code: for every metric, scale the
+    fault-time values by the median and interquartile range of the healthy period, take the largest positive
+    deviation, and rank services by their highest-scoring metric. Constant metrics are dropped. This
+    reimplements the scoring on the same metric windows the other rankers see; it does not call their package."""
+    scores: dict[str, float] = {}
+    inject = ws.baselineWindow.endEpoch
+    for (service, _), series in ws.series.items():
+        times, values = np.asarray(series.timestamps), np.asarray(series.values)
+        before, after = values[times < inject], values[times >= inject]
+        if before.size < 5 or after.size < 1:
+            continue
+        if not (before != before[0]).any() or not (after != after[0]).any():
+            continue
+        q1, median, q3 = np.percentile(before, [25, 50, 75])
+        spread = q3 - q1 or 1.0
+        scores[service] = max(float(np.max(after - median) / spread), scores.get(service, -np.inf))
     return sorted(scores, key=lambda s: (-scores[s], s))
 
 
@@ -103,6 +124,7 @@ async def main() -> None:
         ws = await Workspace.load(RecordedTelemetrySource(snapshot), incident)
         orders = {
             "maxShift": maxShift(ws),
+            "baro": baro(ws),
             "signatureRanking": [c.service for c in ranker.rank(signatureFeatures(ws))],
         }
         if not args.metricsOnly:  # these two also read traces and logs
@@ -119,7 +141,7 @@ async def main() -> None:
         print(f"{len(missing)} cases are still being scored by another worker; no result written")
         return
     ranks = {method: [saved[c][method] for c in caseIds] for method in saved[caseIds[0]]}
-    results = {}
+    results: dict[str, dict[str, Any]] = {}
     for method, found in ranks.items():
         values = {"top1": scoring.topK(found, 1), "top3": scoring.topK(found, 3), "mrr": scoring.reciprocalRanks(found)}
         results[method] = {k: scoring.mean(v) for k, v in values.items()}

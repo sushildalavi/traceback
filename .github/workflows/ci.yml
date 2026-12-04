@@ -40,7 +40,7 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
       - name: Type check
-        run: uv run mypy tracebackEngine apps
+        run: uv run mypy tracebackEngine apps evaluations
       - name: Unit and deterministic AI regression tests (mock LLM only)
         run: uv run pytest -q
       - name: Migration up/down/up

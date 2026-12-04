@@ -56,7 +56,7 @@ lint:
 	pnpm --filter web lint
 
 typecheck:
-	$(UV) mypy tracebackEngine apps
+	$(UV) mypy tracebackEngine apps evaluations
 	pnpm --filter web typecheck
 
 down:

@@ -1,0 +1,289 @@
+{
+  "runs": 12,
+  "summary": {
+    "heuristic": {
+      "top1": 0.5833333333333334,
+      "top3": 1.0
+    },
+    "signature": {
+      "top1": 0.5,
+      "top3": 0.8333333333333334
+    }
+  },
+  "rows": [
+    {
+      "scenarioId": "dbPoolExhaustion",
+      "gold": "inventory",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 1,
+        "signature": 1
+      },
+      "orders": {
+        "heuristic": [
+          "inventory",
+          "payment",
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "inventory",
+          "gateway",
+          "checkout",
+          "payment"
+        ]
+      },
+      "rep": 0
+    },
+    {
+      "scenarioId": "downstreamLatency",
+      "gold": "payment",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 2,
+        "signature": 1
+      },
+      "orders": {
+        "heuristic": [
+          "checkout",
+          "payment",
+          "gateway"
+        ],
+        "signature": [
+          "payment",
+          "checkout",
+          "gateway",
+          "inventory"
+        ]
+      },
+      "rep": 0
+    },
+    {
+      "scenarioId": "applicationException",
+      "gold": "checkout",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 2,
+        "signature": 3
+      },
+      "orders": {
+        "heuristic": [
+          "payment",
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "payment",
+          "gateway",
+          "checkout",
+          "inventory"
+        ]
+      },
+      "rep": 0
+    },
+    {
+      "scenarioId": "dependencyUnavailability",
+      "gold": "payment",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 1,
+        "signature": 4
+      },
+      "orders": {
+        "heuristic": [
+          "payment",
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "checkout",
+          "gateway",
+          "inventory",
+          "payment"
+        ]
+      },
+      "rep": 0
+    },
+    {
+      "scenarioId": "memoryPressure",
+      "gold": "checkout",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 1,
+        "signature": 2
+      },
+      "orders": {
+        "heuristic": [
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "gateway",
+          "checkout",
+          "inventory",
+          "payment"
+        ]
+      },
+      "rep": 0
+    },
+    {
+      "scenarioId": "invalidConfiguration",
+      "gold": "checkout",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 1,
+        "signature": 1
+      },
+      "orders": {
+        "heuristic": [
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "checkout",
+          "inventory",
+          "gateway",
+          "payment"
+        ]
+      },
+      "rep": 0
+    },
+    {
+      "scenarioId": "dbPoolExhaustion",
+      "gold": "inventory",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 1,
+        "signature": 1
+      },
+      "orders": {
+        "heuristic": [
+          "inventory",
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "inventory",
+          "gateway",
+          "checkout",
+          "payment"
+        ]
+      },
+      "rep": 1
+    },
+    {
+      "scenarioId": "downstreamLatency",
+      "gold": "payment",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 2,
+        "signature": 1
+      },
+      "orders": {
+        "heuristic": [
+          "checkout",
+          "payment",
+          "gateway"
+        ],
+        "signature": [
+          "payment",
+          "gateway",
+          "checkout",
+          "inventory"
+        ]
+      },
+      "rep": 1
+    },
+    {
+      "scenarioId": "applicationException",
+      "gold": "checkout",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 2,
+        "signature": 3
+      },
+      "orders": {
+        "heuristic": [
+          "payment",
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "gateway",
+          "payment",
+          "checkout",
+          "inventory"
+        ]
+      },
+      "rep": 1
+    },
+    {
+      "scenarioId": "dependencyUnavailability",
+      "gold": "payment",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 1,
+        "signature": 4
+      },
+      "orders": {
+        "heuristic": [
+          "payment",
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "checkout",
+          "gateway",
+          "inventory",
+          "payment"
+        ]
+      },
+      "rep": 1
+    },
+    {
+      "scenarioId": "memoryPressure",
+      "gold": "checkout",
+      "incidents": 2,
+      "ranks": {
+        "heuristic": 2,
+        "signature": 2
+      },
+      "orders": {
+        "heuristic": [
+          "payment",
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "payment",
+          "checkout",
+          "gateway",
+          "inventory"
+        ]
+      },
+      "rep": 1
+    },
+    {
+      "scenarioId": "invalidConfiguration",
+      "gold": "checkout",
+      "incidents": 1,
+      "ranks": {
+        "heuristic": 1,
+        "signature": 1
+      },
+      "orders": {
+        "heuristic": [
+          "checkout",
+          "gateway"
+        ],
+        "signature": [
+          "checkout",
+          "inventory",
+          "gateway",
+          "payment"
+        ]
+      },
+      "rep": 1
+    }
+  ]
+}
