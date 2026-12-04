@@ -4,7 +4,8 @@ import sys
 
 import pytest
 import pytest_asyncio
-from sqlalchemy import text
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 
 from tracebackEngine.persistence.database import createEngine, createSessionFactory
 from tracebackEngine.settings import Settings
@@ -19,8 +20,21 @@ def databaseUrl() -> str:
     return os.environ.get("TRACEBACK_TEST_DATABASE_URL", default)
 
 
+def _createIfMissing(databaseUrl: str) -> None:
+    url = make_url(databaseUrl)
+    engine = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    try:
+        with engine.connect() as conn:
+            found = conn.execute(text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": url.database})
+            if found.scalar() is None:
+                conn.execute(text(f'CREATE DATABASE "{url.database}"'))
+    finally:
+        engine.dispose()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def migrated(databaseUrl):
+    _createIfMissing(databaseUrl)
     env = {**os.environ, "TRACEBACK_DATABASE_URL": databaseUrl}
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True, env=env)
 
