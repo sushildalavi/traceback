@@ -5,13 +5,13 @@ from __future__ import annotations
 import logging
 import os
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from typing import Any
 
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from opentelemetry import trace
 from opentelemetry._logs import set_logger_provider
 from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
@@ -19,11 +19,11 @@ from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExport
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-from opentelemetry.sdk._logs.export import BatchLogRecordProcessor, LogExportResult
+from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor, SpanExportResult
-from prometheus_client import Counter, Histogram, make_asgi_app
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from prometheus_client.core import REGISTRY
 from starlette.exceptions import HTTPException as StarletteHttpException
 
@@ -37,9 +37,7 @@ serverLatency = Histogram(
     "http_server_request_duration_seconds", "Inbound request latency", ["method", "route"], buckets=BUCKETS
 )
 clientRequests = Counter("http_client_requests_total", "Outbound requests", ["peer", "status"])
-clientLatency = Histogram(
-    "http_client_request_duration_seconds", "Outbound request latency", ["peer"], buckets=BUCKETS
-)
+clientLatency = Histogram("http_client_request_duration_seconds", "Outbound request latency", ["peer"], buckets=BUCKETS)
 
 _QUIET_PATHS = ("/health", "/metrics", "/config", "/internal")
 
@@ -61,34 +59,26 @@ def errorResponse(status: int, code: str, message: str) -> JSONResponse:
     )
 
 
-class _GatedSpanExporter:
-    """Wraps an exporter; while `muted()` is true batches are discarded instead of sent."""
+class _GatedSpanProcessor(BatchSpanProcessor):
+    """Drops spans at the moment they end while `muted()` is true (not at export time)."""
 
-    def __init__(self, inner: OTLPSpanExporter, muted: Callable[[], bool]):
-        self._inner, self._muted = inner, muted
+    def __init__(self, exporter: OTLPSpanExporter, muted: Callable[[], bool], **kwargs: Any):
+        super().__init__(exporter, **kwargs)
+        self._muted = muted
 
-    def export(self, spans: Sequence[Any]) -> SpanExportResult:
-        return SpanExportResult.SUCCESS if self._muted() else self._inner.export(spans)
-
-    def shutdown(self) -> None:
-        self._inner.shutdown()
-
-    def force_flush(self, timeout_millis: int = 30000) -> bool:
-        return True
+    def on_end(self, span: Any) -> None:
+        if not self._muted():
+            super().on_end(span)
 
 
-class _GatedLogExporter:
-    def __init__(self, inner: OTLPLogExporter, muted: Callable[[], bool]):
-        self._inner, self._muted = inner, muted
+class _GatedLogProcessor(BatchLogRecordProcessor):
+    def __init__(self, exporter: OTLPLogExporter, muted: Callable[[], bool], **kwargs: Any):
+        super().__init__(exporter, **kwargs)
+        self._muted = muted
 
-    def export(self, batch: Sequence[Any]) -> LogExportResult:
-        return LogExportResult.SUCCESS if self._muted() else self._inner.export(batch)
-
-    def shutdown(self) -> None:
-        self._inner.shutdown()
-
-    def force_flush(self, timeout_millis: int = 30000) -> bool:
-        return True
+    def on_emit(self, log_record: Any) -> None:
+        if not self._muted():
+            super().on_emit(log_record)
 
 
 def setupTelemetry(serviceName: str, state: RuntimeState) -> None:
@@ -100,16 +90,12 @@ def setupTelemetry(serviceName: str, state: RuntimeState) -> None:
     resource = Resource.create({"service.name": serviceName, "service.version": "1.0.0"})
     tracerProvider = TracerProvider(resource=resource)
     tracerProvider.add_span_processor(
-        BatchSpanProcessor(
-            _GatedSpanExporter(OTLPSpanExporter(endpoint=f"{endpoint}/v1/traces"), muted), schedule_delay_millis=2000
-        )
+        _GatedSpanProcessor(OTLPSpanExporter(endpoint=f"{endpoint}/v1/traces"), muted, schedule_delay_millis=2000)
     )
     trace.set_tracer_provider(tracerProvider)
     loggerProvider = LoggerProvider(resource=resource)
     loggerProvider.add_log_record_processor(
-        BatchLogRecordProcessor(
-            _GatedLogExporter(OTLPLogExporter(endpoint=f"{endpoint}/v1/logs"), muted), schedule_delay_millis=2000
-        )
+        _GatedLogProcessor(OTLPLogExporter(endpoint=f"{endpoint}/v1/logs"), muted, schedule_delay_millis=2000)
     )
     set_logger_provider(loggerProvider)
     logging.getLogger("lab").addHandler(LoggingHandler(level=logging.INFO, logger_provider=loggerProvider))
@@ -118,8 +104,13 @@ def setupTelemetry(serviceName: str, state: RuntimeState) -> None:
 
 def instrumentApp(app: FastAPI, serviceName: str) -> None:
     """Metrics endpoint, request logging, W3C-propagating server spans and structured errors."""
-    FastAPIInstrumentor.instrument_app(app, excluded_urls="health,metrics,config,internal")
-    app.mount("/metrics", make_asgi_app(REGISTRY))
+    FastAPIInstrumentor.instrument_app(
+        app, excluded_urls="health,metrics,config,internal", exclude_spans=["receive", "send"]
+    )
+
+    @app.get("/metrics", include_in_schema=False)
+    async def metrics() -> Response:
+        return Response(generate_latest(REGISTRY), media_type=CONTENT_TYPE_LATEST)
 
     @app.middleware("http")
     async def observe(request: Request, call_next):  # noqa: ANN001
@@ -183,15 +174,15 @@ def _stack(exc: BaseException) -> str:
 
 
 async def callPeer(
-    client: httpx.AsyncClient, peer: str, method: str, url: str, *, timeout: float, json: Any = None
+    client: httpx.AsyncClient, peer: str, method: str, url: str, *, timeoutSeconds: float, json: Any = None
 ) -> httpx.Response:
     """Outbound call with client metrics. Raises ApiError for transport failures."""
     started = time.perf_counter()
     try:
-        response = await client.request(method, url, json=json, timeout=timeout)
+        response = await client.request(method, url, json=json, timeout=timeoutSeconds)
     except httpx.TimeoutException as exc:
         clientRequests.labels(peer, "timeout").inc()
-        raise ApiError(504, f"{peer}_timeout", f"{peer} did not answer within {timeout:g}s") from exc
+        raise ApiError(504, f"{peer}_timeout", f"{peer} did not answer within {timeoutSeconds:g}s") from exc
     except httpx.HTTPError as exc:
         clientRequests.labels(peer, "error").inc()
         raise ApiError(502, f"{peer}_unreachable", f"cannot reach {peer} at {url}: {type(exc).__name__}") from exc

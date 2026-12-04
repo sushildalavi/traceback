@@ -37,14 +37,17 @@ def controlsEnabled() -> bool:
     return os.environ.get("TRACEBACK_ENABLE_LAB_CONTROLS", "").lower() == "true"
 
 
-class RuntimeState:
-    def __init__(self, baseline: ServiceConfig, onFaultsChanged: Callable[[], Awaitable[None]] | None = None):
+class RuntimeState[C: ServiceConfig]:
+    def __init__(self, baseline: C, onFaultsChanged: Callable[[], Awaitable[None]] | None = None):
         self._baseline = baseline
-        self.config = baseline.model_copy()
+        self.config: C = baseline.model_copy()
         self.faults: dict[str, Any] = {}
         self._configExpiry: float | None = None
         self._faultExpiry: float | None = None
         self._onFaultsChanged = onFaultsChanged
+
+    def configIsBaseline(self) -> bool:
+        return self.config == self._baseline
 
     def fault(self, name: str, default: Any = None) -> Any:
         return self.faults.get(name, default)
@@ -53,7 +56,7 @@ class RuntimeState:
         if self._onFaultsChanged:
             await self._onFaultsChanged()
 
-    def _applyConfig(self, new: ServiceConfig) -> None:
+    def _applyConfig(self, new: C) -> None:
         old = self.config.model_dump()
         changes = {k: [old[k], v] for k, v in new.model_dump().items() if old[k] != v}
         self.config = new
@@ -103,7 +106,7 @@ class FaultUpdate(BaseModel):
     ttlSeconds: float = 300.0
 
 
-def internalRouter(state: RuntimeState) -> APIRouter:
+def internalRouter(state: RuntimeState[Any]) -> APIRouter:
     router = APIRouter(prefix="/internal")
 
     def guard() -> None:
@@ -124,6 +127,14 @@ def internalRouter(state: RuntimeState) -> APIRouter:
         guard()
         await state.setFaults(update.faults, update.ttlSeconds)
         return {"active": sorted(state.faults)}
+
+    @router.get("/state")
+    async def getState() -> dict[str, Any]:
+        guard()
+        return {
+            "faultsActive": sorted(state.faults),
+            "configDiffersFromBaseline": not state.configIsBaseline(),
+        }
 
     @router.post("/reset")
     async def reset() -> dict[str, str]:
