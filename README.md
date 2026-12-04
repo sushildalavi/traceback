@@ -29,9 +29,9 @@ is rarely the cause. An LLM alone, given a pile of telemetry, tends to blame whi
   change events, data completeness). Per-feature contributions are persisted and shown in the UI. A learned
   (logistic-regression) ranker over the same features is available for comparison. Scores are rankings, not
   probabilities.
-- **A hand-written investigation loop.** No LangChain or LangGraph. A bounded, checkpointed state machine with explicit
-  hypothesis states, budgets (time, tool calls, model calls, tokens, retries), duplicate-call rejection, cancellation
-  and resume after worker restarts.
+- **A hand-written investigation loop.** The main engine uses no LangChain or LangGraph. A bounded, checkpointed
+  state machine with explicit hypothesis states, budgets (time, tool calls, model calls, tokens, retries),
+  duplicate-call rejection, cancellation and resume after worker restarts.
 - **Typed read-only tools.** Eleven diagnostic tools with schemas, timeouts and result-size limits. The model can ask
   for a tool; it cannot run shell commands, SQL, arbitrary URLs or read files outside a configured root.
 - **Evidence verification.** Citations must resolve to stored evidence of the same incident, and the cited record must
