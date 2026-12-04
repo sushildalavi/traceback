@@ -171,6 +171,17 @@ The standard run completed on all 36 RE2-OB test cases with the same model. Full
 
 The full system ties the LLM alone on top-1, and the intervals overlap widely.
 
+The signature ranker (`ranker = "signature"`, off by default) uses no language model. It is a logistic regression over
+per-metric shifts, fitted only on the RE2-OB train and validation cases:
+
+| cases | top-1 | top-3 | MRR |
+|---|---:|---:|---:|
+| 36 held-out RE2-OB test cases | 0.944 | 1.000 | 0.972 |
+| all 90 RE2-SS cases (a system it was not fitted on) | 0.967 | 0.989 | 0.978 |
+
+These runs take the true fault injection time as the incident start, so a real detector would likely do worse. Details
+and intervals are in [`evaluations/results/`](evaluations/results/).
+
 ## Known limitations
 
 - The benchmark covers 36 test cases from one application, so it is not evidence of production-level accuracy.
