@@ -101,6 +101,27 @@ inspect hypotheses and evidence, reveal ground truth, reset.
 Recorded mode (`make seed-recorded`) loads genuine completed investigations. They are labelled "recorded" in the UI and
 their event logs are the originals; nothing is regenerated or faked.
 
+## LangGraph agent and MCP server (optional)
+
+Both need the `agent` extra (`make setup` installs it) and work on a prepared RCAEval case.
+
+`tracebackEngine/agent/` is a smaller, separate LangGraph state machine: the signature ranker proposes suspects, the
+model picks read-only tools, and a diagnosis is kept only if it cites collected evidence of an anomaly on the service
+it blames. It is not used by the API or worker, and it has no published benchmark result yet. To try one case with a
+local Ollama model, or score the whole test split:
+
+```bash
+uv run --extra agent python -m evaluations.experiments.agent --suite RE2-OB --limit 1
+uv run --extra agent python -m evaluations.experiments.agent --suite RE2-OB --split test
+```
+
+`apps/mcp/` serves the signature ranking and the read-only diagnostic tools to any MCP client over stdio. Source code
+inspection and laboratory controls are not exposed.
+
+```bash
+uv run --extra agent python -m apps.mcp.server --caseDir evaluations/datasets/raw/rcaeval-re2ob/<case id>
+```
+
 ## Tests
 
 ```bash
