@@ -4,6 +4,7 @@ import pytest
 
 pytest.importorskip("langgraph")
 pytest.importorskip("mcp")
+pytest.importorskip("langchain_ollama")
 
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
@@ -11,6 +12,7 @@ from langchain_core.runnables import RunnableLambda
 
 from apps.mcp.server import RANK_TOOL, buildServer, callTool, toolList
 from evaluations.adapters.rcaeval import loadCase
+from evaluations.experiments import agent as experiment
 from tracebackEngine.agent.graph import MAX_CALLS_PER_TURN, Verdict, buildAgent
 from tracebackEngine.diagnosticTools.registry import defaultRegistry
 from tracebackEngine.diagnosticTools.workspace import Workspace
@@ -90,6 +92,26 @@ async def test_agent_replies_to_calls_over_the_per_turn_cap(workspace):
     state = await buildAgent(workspace, model(None, calls, AIMessage(content="done"))).ainvoke({})
     assert len(state["toolCalls"]) == MAX_CALLS_PER_TURN
     assert [m.tool_call_id for m in state["messages"] if m.type == "tool"] == ids
+
+
+async def test_a_raising_case_is_recorded_as_error(monkeypatch, tmp_path):
+    async def fail(*args):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(experiment, "runCase", fail)
+    row = await experiment.tryCase(tmp_path, "case_test", None, 5)
+    assert row["outcome"] == "error" and row["reason"] == "RuntimeError: boom" and row["service"] is None
+
+
+def test_summarise_counts_each_outcome_separately():
+    outcomes = [("diagnosed", "pay"), ("abstained", "pay"), ("invalid", None), ("error", None)]
+    rows = [
+        {"caseId": str(i), "outcome": o, "service": s, "rankerTop": "pay", "toolCalls": [], "seconds": 1.0}
+        for i, (o, s) in enumerate(outcomes)
+    ]
+    summary = experiment.summarise(rows, {r["caseId"]: "pay" for r in rows})
+    assert (summary["diagnosed"], summary["invalid"], summary["errors"]) == (1, 1, 1)
+    assert summary["top1"] == 0.25 and summary["abstention"] == 0.25 and summary["selectiveAccuracy"] == 1.0
 
 
 async def test_mcp_lists_and_calls_read_only_tools(workspace):
