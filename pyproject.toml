@@ -42,6 +42,9 @@ agent = [
     "langgraph>=1.2.25",
     "mcp<2",
 ]
+charts = [
+    "matplotlib>=3.11.2",
+]
 
 [dependency-groups]
 dev = [
