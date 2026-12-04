@@ -2,6 +2,11 @@
 
     uv run python -m evaluations.experiments.rankers --suite RE2-OB --split test
     uv run python -m evaluations.experiments.rankers --suite RE2-SS --split all
+    uv run python -m evaluations.experiments.rankers --suite RE2-SS --split all --placebo
+
+Each case is saved as it finishes, and a rerun skips saved cases. Delete the `.partial.jsonl` file after
+changing any ranker code. `--placebo` is a leak check: the assumed incident covers only the healthy
+period before the fault, so a ranker with no access to the answer should score near chance.
 
 `maxShift` is an untrained control: the largest median/IQR deviation of any metric of a service. It
 follows the idea behind BARO's scorer but is not BARO's implementation, so do not report it as BARO.
@@ -24,6 +29,8 @@ from tracebackEngine.diagnosticTools.workspace import Workspace
 from tracebackEngine.ingestion.recorded import RecordedTelemetrySource
 from tracebackEngine.investigation.signatureRanker import DEFAULT_MODEL, SignatureRanker, signatureFeatures
 from tracebackEngine.schemas import TimeWindow
+
+PLACEBO_SECONDS = 300.0
 
 
 def maxShift(ws: Workspace) -> list[str]:
@@ -49,6 +56,7 @@ async def main() -> None:
         default=0.0,
         help="move the assumed incident start away from the true injection time (positive = detected late)",
     )
+    parser.add_argument("--placebo", action="store_true", help="rank a window that ends before the fault starts")
     args = parser.parse_args()
     slug = "rcaeval-" + args.suite.lower().replace("-", "")
     prepared = Path("evaluations/datasets/prepared") / slug
@@ -56,13 +64,25 @@ async def main() -> None:
     labels = loadLabels(prepared)
     caseIds = sorted(c for name, ids in manifest["splits"].items() if args.split in ("all", name) for c in ids)
     ranker = SignatureRanker.load(DEFAULT_MODEL)
-    ranks: dict[str, list[int | None]] = {}
+    suffix = f"-offset{args.startOffsetSeconds:+.0f}s" if args.startOffsetSeconds else ""
+    suffix += "-placebo" if args.placebo else ""
+    out = Path("evaluations/results") / f"rankers-{slug}-{args.split}{suffix}.json"
+    partial = out.with_suffix(".partial.jsonl")
+    saved = {}
+    if partial.exists():
+        saved = {row["caseId"]: row["ranks"] for row in map(json.loads, partial.read_text().splitlines())}
     for position, caseId in enumerate(caseIds, 1):
+        if caseId in saved:
+            continue
         snapshot, incident = loadCase(Path("evaluations/datasets/raw") / slug / caseId, caseId)
         if args.startOffsetSeconds:
             window = incident.window
             shifted = TimeWindow.fromEpoch(window.startEpoch + args.startOffsetSeconds, window.endEpoch)
             incident = incident.model_copy(update={"window": shifted})
+        if args.placebo:
+            injected = incident.window.startEpoch
+            healthy = TimeWindow.fromEpoch(injected - PLACEBO_SECONDS, injected)
+            incident = incident.model_copy(update={"window": healthy})
         ws = await Workspace.load(RecordedTelemetrySource(snapshot), incident)
         orders = {
             "statisticalAnomalyRanking": statisticalOnly(caseId, ws).ranking,
@@ -70,16 +90,17 @@ async def main() -> None:
             "maxShift": maxShift(ws),
             "signatureRanking": [c.service for c in ranker.rank(signatureFeatures(ws))],
         }
-        for method, order in orders.items():
-            ranks.setdefault(method, []).append(scoring.rankOf(order, labels[caseId].rootCauseService))
+        gold = labels[caseId].rootCauseService
+        saved[caseId] = {method: scoring.rankOf(order, gold) for method, order in orders.items()}
+        with partial.open("a") as handle:
+            handle.write(json.dumps({"caseId": caseId, "ranks": saved[caseId]}) + "\n")
         print(f"{position}/{len(caseIds)}", flush=True)
+    ranks = {method: [saved[c][method] for c in caseIds] for method in saved[caseIds[0]]}
     results = {}
     for method, found in ranks.items():
         values = {"top1": scoring.topK(found, 1), "top3": scoring.topK(found, 3), "mrr": scoring.reciprocalRanks(found)}
         results[method] = {k: scoring.mean(v) for k, v in values.items()}
         results[method]["ci95"] = {k: scoring.bootstrapInterval(v) for k, v in values.items()}
-    suffix = f"-offset{args.startOffsetSeconds:+.0f}s" if args.startOffsetSeconds else ""
-    out = Path("evaluations/results") / f"rankers-{slug}-{args.split}{suffix}.json"
     out.write_text(
         json.dumps(
             {
@@ -87,12 +108,14 @@ async def main() -> None:
                 "split": args.split,
                 "cases": len(caseIds),
                 "startOffsetSeconds": args.startOffsetSeconds,
+                "placebo": args.placebo,
                 "revision": manifest["revision"],
                 "results": results,
             },
             indent=2,
         )
     )
+    partial.unlink(missing_ok=True)
     for method, r in results.items():
         print(f"{method:28} top1 {r['top1']:.3f} top3 {r['top3']:.3f} mrr {r['mrr']:.3f}")
 
