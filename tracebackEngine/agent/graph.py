@@ -51,6 +51,7 @@ class AgentState(TypedDict, total=False):
     verdict: Verdict | None
     outcome: str  # "diagnosed" | "abstained" | "invalid"
     reason: str
+    maxPromptTokens: int | None  # largest prompt size the model reported
 
 
 def _toolSpecs(registry: ToolRegistry) -> list[dict[str, Any]]:
@@ -69,6 +70,13 @@ def _toolSpecs(registry: ToolRegistry) -> list[dict[str, Any]]:
             }
         )
     return specs
+
+
+def _largestPrompt(current: int | None, reply: Any) -> int | None:
+    usage = getattr(reply, "usage_metadata", None)
+    if not usage:
+        return current
+    return max(current or 0, int(usage["input_tokens"]))
 
 
 def buildAgent(
@@ -96,10 +104,16 @@ def buildAgent(
             "evidence": {},
             "toolCalls": [],
             "steps": 0,
+            "maxPromptTokens": None,
         }
 
     async def think(state: AgentState) -> AgentState:
-        return {"messages": [await caller.ainvoke(state["messages"])], "steps": state["steps"] + 1}
+        reply = await caller.ainvoke(state["messages"])
+        return {
+            "messages": [reply],
+            "steps": state["steps"] + 1,
+            "maxPromptTokens": _largestPrompt(state["maxPromptTokens"], reply),
+        }
 
     async def act(state: AgentState) -> AgentState:
         evidence, log = dict(state["evidence"]), list(state["toolCalls"])
@@ -148,13 +162,15 @@ def buildAgent(
             "Name the root cause service and cite evidence ids from this list."
         )
         answer: Any = await judge.ainvoke([SystemMessage(SYSTEM), HumanMessage(question)])
+        tokens = _largestPrompt(state["maxPromptTokens"], answer["raw"])
         try:
             if answer["parsing_error"] is not None:
                 raise ValueError(answer["parsing_error"])
             verdict = Verdict.model_validate(answer["parsed"])
         except ValueError as exc:  # unparseable model output
-            return {"verdict": None, "reason": f"model gave no valid verdict: {str(exc)[:160]}"}
-        return {"verdict": verdict}
+            reason = f"model gave no valid verdict: {str(exc)[:160]}"
+            return {"verdict": None, "reason": reason, "maxPromptTokens": tokens}
+        return {"verdict": verdict, "maxPromptTokens": tokens}
 
     async def verify(state: AgentState) -> AgentState:
         verdict = state.get("verdict")
