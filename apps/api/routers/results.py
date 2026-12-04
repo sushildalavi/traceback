@@ -46,6 +46,66 @@ def _loadRuns(directory: str) -> list[dict]:
     return runs
 
 
+def _rankerLabel(name: str) -> str:
+    variants = {
+        "-placebo": "window before the fault",
+        "-offset+60s": "start 60 s late",
+        "-offset-60s": "start 60 s early",
+    }
+    found = next((text for key, text in variants.items() if key in name), "start time as given")
+    return found
+
+
+def _loadRankerRuns(directory: str) -> list[dict]:
+    """One row per ranker or agent result file, with the numbers the runner wrote. Nothing is recomputed."""
+    rows: list[dict] = []
+    for f in sorted(Path(directory).glob("rankers-*.json")):
+        try:
+            data = json.loads(f.read_text())
+            metrics = data["results"]["signatureRanking"]
+            rows.append(
+                {
+                    "kind": "ranker",
+                    "suite": data["suite"],
+                    "split": data["split"],
+                    "variant": _rankerLabel(f.stem),
+                    "cases": data["cases"],
+                    "top1": metrics["top1"],
+                    "top3": metrics["top3"],
+                    "mrr": metrics["mrr"],
+                    "top1Interval": metrics.get("ci95", {}).get("top1"),
+                }
+            )
+        except (OSError, ValueError, KeyError):
+            continue
+    for f in sorted(Path(directory).glob("agent-*.json")):
+        try:
+            data = json.loads(f.read_text())
+            s = data["summary"]
+            rows.append(
+                {
+                    "kind": "agent",
+                    "suite": data["suite"],
+                    "split": data["split"],
+                    "variant": "model decides" if "agentDecides" in f.stem else "ranker decides, model verifies",
+                    "cases": s["cases"],
+                    "top1": s["top1"],
+                    "abstention": s["abstention"],
+                    "selectiveAccuracy": s["selectiveAccuracy"],
+                    "rankerTop1": s["rankerTop1"],
+                }
+            )
+        except (OSError, ValueError, KeyError):
+            continue
+    unique = {(r["kind"], r["suite"], r["split"], r["variant"]): r for r in rows}  # later files win
+    return list(unique.values())
+
+
+@router.get("/evaluations/rankers")
+async def rankerRuns(svc: Svc):
+    return await asyncio.to_thread(_loadRankerRuns, svc.settings.evaluationResultsDir)
+
+
 @router.get("/evaluations")
 async def evaluations(svc: Svc):
     """Serves result files exactly as written by the experiment runner; nothing is computed or filled in here."""
