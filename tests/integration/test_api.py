@@ -31,6 +31,8 @@ async def startInvestigation(sessions):
 
 
 async def test_health_and_ready(client):
+    root = await client.get("/")
+    assert root.status_code == 200 and root.json()["api"] == "/api/v1"
     assert (await client.get("/health")).json() == {"status": "ok"}
     assert (await client.get("/ready")).json()["database"] is True
 

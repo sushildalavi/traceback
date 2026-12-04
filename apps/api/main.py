@@ -49,6 +49,19 @@ def createApp(settings: Settings | None = None) -> FastAPI:
     async def health():
         return {"status": "ok"}
 
+    @app.get("/", tags=["ops"])
+    async def root():
+        """Human- and script-friendly landing response for the API host port."""
+        return {
+            "service": "traceback-api",
+            "status": "ok",
+            "dashboard": "http://localhost:3000",
+            "health": "/health",
+            "readiness": "/ready",
+            "docs": "/docs",
+            "api": "/api/v1",
+        }
+
     @app.get("/ready", tags=["ops"])
     async def ready():
         try:
