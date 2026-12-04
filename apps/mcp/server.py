@@ -72,7 +72,8 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--caseDir", type=Path, required=True)
     args = parser.parse_args()
-    snapshot, incident = loadCase(args.caseDir, args.caseDir.name)
+    caseDir = args.caseDir.resolve()  # `--caseDir .` has an empty name
+    snapshot, incident = loadCase(caseDir, caseDir.name)
     ws = await Workspace.load(RecordedTelemetrySource(snapshot), incident)
     server = buildServer(ws)
     async with stdio_server() as (read, write):
