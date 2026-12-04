@@ -5,7 +5,7 @@ LAB := docker compose -f compose.lab.yaml
 .PHONY: setup doctor dev demo reset-demo seed-recorded test test-integration test-e2e benchmark benchmark-quick lint typecheck down
 
 setup: ## install Python and web dependencies, pull the default local model if Ollama is present
-	uv sync --extra lab
+	uv sync --extra lab --extra agent
 	pnpm install
 	@command -v ollama >/dev/null && ollama pull $${TRACEBACK_LLM_MODEL:-qwen2.5:7b-instruct} || echo "Ollama not installed: see README (brew install ollama)"
 

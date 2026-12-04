@@ -36,6 +36,12 @@ lab = [
   "opentelemetry-instrumentation-psycopg>=0.49b0",
   "prometheus-client>=0.21,<1",
 ]
+agent = [
+    "langchain-core>=1.9.0",
+    "langchain-ollama>=1.2.0",
+    "langgraph>=1.2.25",
+    "mcp<2",
+]
 
 [dependency-groups]
 dev = [

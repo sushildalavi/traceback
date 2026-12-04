@@ -34,7 +34,7 @@ jobs:
         with:
           version: "0.13.11"
           enable-cache: true
-      - run: uv sync --frozen --extra lab
+      - run: uv sync --frozen --extra lab --extra agent
       - name: Lint
         run: |
           uv run ruff check .
