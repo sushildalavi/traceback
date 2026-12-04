@@ -4,7 +4,8 @@
     uv run python -m evaluations.experiments.rankers --suite RE2-SS --split all
     uv run python -m evaluations.experiments.rankers --suite RE2-SS --split all --placebo
 
-Each case is saved as it finishes, and a rerun skips saved cases. Delete the `.partial.jsonl` file after
+Each case is saved as it finishes, and a rerun skips saved cases. A second worker can share the job by
+adding `--reverse`; each worker re-reads the saved cases before starting the next one. Delete the `.partial.jsonl` file after
 changing any ranker code. `--placebo` is a leak check: the assumed incident covers only the healthy
 period before the fault, so a ranker with no access to the answer should score near chance.
 
@@ -62,6 +63,7 @@ async def main() -> None:
         action="store_true",
         help="load metrics only and score the two metric rankers; much faster, same scores for them",
     )
+    parser.add_argument("--reverse", action="store_true", help="work through the cases from the end")
     args = parser.parse_args()
     slug = "rcaeval-" + args.suite.lower().replace("-", "")
     prepared = Path("evaluations/datasets/prepared") / slug
@@ -74,10 +76,17 @@ async def main() -> None:
     suffix += "-metrics" if args.metricsOnly else ""
     out = Path("evaluations/results") / f"rankers-{slug}-{args.split}{suffix}.json"
     partial = out.with_suffix(".partial.jsonl")
-    saved = {}
-    if partial.exists():
-        saved = {row["caseId"]: row["ranks"] for row in map(json.loads, partial.read_text().splitlines())}
-    for position, caseId in enumerate(caseIds, 1):
+
+    def readSaved() -> dict[str, dict[str, int | None]]:
+        if not partial.exists():
+            return {}
+        rows = (json.loads(line) for line in partial.read_text().splitlines() if line.strip())
+        return {row["caseId"]: row["ranks"] for row in rows}
+
+    saved = readSaved()
+    order = reversed(caseIds) if args.reverse else caseIds
+    for caseId in order:
+        saved.update(readSaved())
         if caseId in saved:
             continue
         snapshot, incident = loadCase(
@@ -103,7 +112,12 @@ async def main() -> None:
         saved[caseId] = {method: scoring.rankOf(order, gold) for method, order in orders.items()}
         with partial.open("a") as handle:
             handle.write(json.dumps({"caseId": caseId, "ranks": saved[caseId]}) + "\n")
-        print(f"{position}/{len(caseIds)}", flush=True)
+        print(f"{len(saved)}/{len(caseIds)}", flush=True)
+    saved.update(readSaved())
+    missing = [c for c in caseIds if c not in saved]
+    if missing:  # the other worker is still busy with these; it will write the result
+        print(f"{len(missing)} cases are still being scored by another worker; no result written")
+        return
     ranks = {method: [saved[c][method] for c in caseIds] for method in saved[caseIds[0]]}
     results = {}
     for method, found in ranks.items():
