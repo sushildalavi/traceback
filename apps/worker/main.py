@@ -14,6 +14,7 @@ import signal
 import socket
 
 from tracebackEngine.inference.factory import buildProvider
+from tracebackEngine.investigation.config import EngineConfig
 from tracebackEngine.investigation.runner import investigate
 from tracebackEngine.persistence.adapters import PgCheckpointStore, PgEventSink
 from tracebackEngine.persistence.database import createEngine, createSessionFactory
@@ -105,6 +106,7 @@ class Worker:
                 sink,
                 PgCheckpointStore(self.investigations),
                 InvestigationBudget.model_validate(inv.budget),
+                EngineConfig(repoRoot=self.settings.sourceRepoRoot or None),
             )
             if state.stage == InvestigationStage.cancelled:
                 await self.jobs.finish(investigationId, self.workerId, "cancelled")
