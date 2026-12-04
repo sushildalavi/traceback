@@ -75,6 +75,24 @@ dashboard, and a small fault-injection lab (four services, instrumented with Ope
 with known causes. The diagnostic tools are also exposed through a Model Context Protocol server, and there is an n8n
 workflow for starting an investigation from an alert.
 
+## The dashboard
+
+The React dashboard shows what the system does as it does it. An incident page has the dependency graph rebuilt from
+traces and the metrics around the fault window.
+
+![Incident page](docs/images/dashboard-incident.png)
+
+The investigation page shows the ranked candidates, the competing hypotheses, each tool call with the evidence it
+produced, and the final diagnosis with its confidence. This one is from a real run of the lab's slow-payment fault. The
+model made no tool calls in that run, so the diagnosis comes from the ranking alone, and the page says the mechanism is
+not determined.
+
+![Investigation page](docs/images/dashboard-investigation.png)
+
+An evaluation page lists every benchmark run, including the checks above.
+
+![Evaluation page](docs/images/dashboard-evaluation.png)
+
 ## Running it
 
 You need Docker, [uv](https://docs.astral.sh/uv/), pnpm and [Ollama](https://ollama.com). I developed it on an M3
@@ -113,8 +131,9 @@ Tests: `make test`, `make test-integration` (needs PostgreSQL) and `make lint ty
 - I haven't compared against published methods such as BARO, so I can't say how it stands against them.
 - The API and dashboard use the earlier engine. The newer ranker and agent run from the command line and as an MCP
   server.
-- The MCP server is covered by unit tests only; I haven't connected a real MCP client to it. The n8n workflow has been
-  run as far as the incident detection step.
+- The MCP server is tested with a client over stdio on one recorded case and a synthetic one, not with a desktop MCP
+  client. The n8n workflow has run once end to end against the lab (alert, detection, investigation, report). On that
+  run the older engine abstained.
 - There is no authentication, multi-tenancy or hardening. Don't expose it to a network.
 
 ## License
