@@ -52,7 +52,7 @@ async def test_agent_runs_tools_and_rejects_invented_evidence(workspace):
     call = AIMessage(content="", tool_calls=[{"name": "getAnomalousMetrics", "args": {}, "id": "1"}])
     verdict = Verdict(service="pay", mechanism="cpu", evidenceIds=["ev_invented"])
     state = await buildAgent(workspace, model(verdict, call, AIMessage(content="done"))).ainvoke({})
-    assert [c["tool"] for c in state["toolCalls"]] == ["getAnomalousMetrics"]
+    assert [c["tool"] for c in state["toolCalls"]] == ["getAnomalousMetrics"] * 2  # the seeded call, then the model's
     assert state["outcome"] == "abstained" and "never collected" in state["reason"]
 
 
@@ -64,11 +64,12 @@ async def test_agent_abstains_without_supporting_evidence(workspace):
 
 async def test_agent_stops_at_the_step_limit(workspace):
     calls = [
-        AIMessage(content="", tool_calls=[{"name": "getAnomalousMetrics", "args": {}, "id": str(i)}]) for i in range(5)
+        AIMessage(content="", tool_calls=[{"name": "getAnomalousMetrics", "args": {"topK": i + 1}, "id": str(i)}])
+        for i in range(5)
     ]
     verdict = Verdict(service="pay", mechanism="cpu", evidenceIds=[])
     state = await buildAgent(workspace, model(verdict, *calls), maxSteps=2).ainvoke({})
-    assert len(state["toolCalls"]) == 2
+    assert len(state["toolCalls"]) == 3  # the seeded call plus two steps
 
 
 async def test_agent_diagnoses_with_cited_anomalous_evidence(workspace):
@@ -122,3 +123,14 @@ async def test_mcp_lists_and_calls_read_only_tools(workspace):
     with pytest.raises(ValueError):
         await callTool(workspace, registry, "inspectSourceCode", {})
     assert buildServer(workspace).name == "traceback"
+
+
+async def test_agent_refuses_an_identical_repeat_call(workspace):
+    same = [
+        AIMessage(content="", tool_calls=[{"name": "getAnomalousMetrics", "args": {"topK": 3}, "id": str(i)}])
+        for i in range(3)
+    ]
+    verdict = Verdict(service="pay", mechanism="cpu", evidenceIds=[])
+    state = await buildAgent(workspace, model(verdict, *same, AIMessage(content="done"))).ainvoke({})
+    assert len(state["toolCalls"]) == 2  # the seeded call, and the first of the three identical ones
+    assert any("already run" in str(m.content) for m in state["messages"])

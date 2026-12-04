@@ -99,11 +99,19 @@ def buildAgent(
             f"Incident: {ws.incident.title}\nAffected: {', '.join(ws.incident.affectedServices) or 'unknown'}\n"
             f"Ranker suspects, most likely first: {', '.join(candidates) or 'none'}"
         )
+        evidence: dict[str, Any] = {}
+        log: list[dict[str, Any]] = []
+        if candidates:  # the top suspect's evidence is collected up front so every verdict has something to cite
+            first = await runTool("getAnomalousMetrics", {"service": candidates[0], "topK": 5}, evidence, log)
+            lines = "\n".join(
+                f"{e['id']} [{e['service']}, {e['finding']}] {e['observation']}" for e in first["evidence"]
+            )
+            brief += f"\nEvidence already collected on {candidates[0]}:\n{lines or '(none)'}"
         return {
             "candidates": candidates,
             "messages": [SystemMessage(SYSTEM), HumanMessage(brief)],
-            "evidence": {},
-            "toolCalls": [],
+            "evidence": evidence,
+            "toolCalls": log,
             "steps": 0,
             "maxPromptTokens": None,
         }
@@ -116,6 +124,38 @@ def buildAgent(
             "maxPromptTokens": _largestPrompt(state["maxPromptTokens"], reply),
         }
 
+    async def runTool(
+        name: str, args: dict[str, Any], evidence: dict[str, Any], log: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        result = await tools.execute(ws, name, args)
+        found: list[dict[str, Any]] = [
+            {
+                "id": e.evidenceId,
+                "service": e.service,
+                "finding": e.attributes.get("finding"),
+                "observation": e.observation,
+            }
+            for e in result.evidence
+        ]
+        shown: list[dict[str, Any]] = []
+        for item in found:  # only evidence the model was shown can be cited
+            key = str(item["id"])
+            if key in evidence or len(evidence) < MAX_EVIDENCE:
+                evidence[key] = item
+                shown.append(item)
+        log.append(
+            {
+                "tool": name,
+                "arguments": args,
+                "status": result.status.value,
+                "durationMs": round(result.durationMs, 1),
+            }
+        )
+        body: dict[str, Any] = {"summary": result.summary, "error": result.error, "evidence": shown}
+        if len(shown) < len(found):
+            body["omittedEvidence"] = len(found) - len(shown)
+        return body
+
     async def act(state: AgentState) -> AgentState:
         evidence, log = dict(state["evidence"]), list(state["toolCalls"])
         replies: list[AnyMessage] = []
@@ -124,33 +164,11 @@ def buildAgent(
                 skipped = f"not run: at most {MAX_CALLS_PER_TURN} tool calls per turn"
                 replies.append(ToolMessage(json.dumps({"error": skipped}), tool_call_id=call["id"]))
                 continue
-            result = await tools.execute(ws, call["name"], call["args"])
-            found: list[dict[str, Any]] = [
-                {
-                    "id": e.evidenceId,
-                    "service": e.service,
-                    "finding": e.attributes.get("finding"),
-                    "observation": e.observation,
-                }
-                for e in result.evidence
-            ]
-            shown: list[dict[str, Any]] = []
-            for item in found:  # only evidence the model was shown can be cited
-                key = str(item["id"])
-                if key in evidence or len(evidence) < MAX_EVIDENCE:
-                    evidence[key] = item
-                    shown.append(item)
-            log.append(
-                {
-                    "tool": call["name"],
-                    "arguments": call["args"],
-                    "status": result.status.value,
-                    "durationMs": round(result.durationMs, 1),
-                }
-            )
-            body: dict[str, Any] = {"summary": result.summary, "error": result.error, "evidence": shown}
-            if len(shown) < len(found):
-                body["omittedEvidence"] = len(found) - len(shown)
+            if any(done["tool"] == call["name"] and done["arguments"] == call["args"] for done in log):
+                repeat = "already run with these arguments; call a different tool or service, or stop"
+                replies.append(ToolMessage(json.dumps({"error": repeat}), tool_call_id=call["id"]))
+                continue
+            body = await runTool(call["name"], call["args"], evidence, log)
             replies.append(ToolMessage(json.dumps(body), tool_call_id=call["id"]))
         return {"messages": replies, "evidence": evidence, "toolCalls": log}
 
