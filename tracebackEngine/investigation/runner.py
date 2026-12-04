@@ -44,6 +44,7 @@ from tracebackEngine.investigation.llmSchemas import (
     StepResponse,
 )
 from tracebackEngine.investigation.ranker import adjustForEvidence, rankCandidates
+from tracebackEngine.investigation.signatureRanker import DEFAULT_MODEL, SignatureRanker, signatureFeatures
 from tracebackEngine.logIntelligence.sanitize import sanitizeLogText
 from tracebackEngine.schemas import (
     ActionStatus,
@@ -130,9 +131,16 @@ class _Investigation:
         return defaultRegistry().without(*drop)
 
     def _learned(self) -> bool:
-        return self.cfg.ranker == "learned"
+        return self.cfg.ranker != "heuristic"  # model scores are unbounded and may be negative
 
     def _baseRank(self, ws: Workspace) -> list[CandidateScore]:
+        if self.cfg.ranker == "signature":
+            path = Path(self.cfg.signatureRankerPath) if self.cfg.signatureRankerPath else DEFAULT_MODEL
+            ranked = SignatureRanker.load(path).rank(signatureFeatures(ws))
+            if ranked:
+                return ranked
+            # No metric family the model knows (for example different metric names): use the heuristic.
+            self.cfg = self.cfg.model_copy(update={"ranker": "heuristic"})
         if not self._learned():
             return rankCandidates(ws, self.cfg.weights, self.cfg.useGraph)
         assert self.cfg.learnedRankerPath is not None
@@ -837,7 +845,7 @@ class _Investigation:
             missingTelemetry=missingTypes,
             completeness=mine.featureContributions.get("dataCompleteness", 0.0)
             / max(self.cfg.weights.get("dataCompleteness", 0.2), 1e-9)
-            if mine
+            if mine and "dataCompleteness" in mine.featureContributions
             else 1.0 - missingTypes,
             supportedClaims=len(supported),
             degraded=self.degraded,

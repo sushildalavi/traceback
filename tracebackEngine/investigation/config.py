@@ -30,8 +30,9 @@ class EngineConfig(Model):
     allowAbstain: bool = True  # False = always return the best explanation
     semanticContext: bool = False  # embedding-based context selection when sentence-transformers is installed
 
-    ranker: Literal["heuristic", "learned"] = "heuristic"
+    ranker: Literal["heuristic", "learned", "signature"] = "heuristic"
     learnedRankerPath: str | None = None  # JSON from LearnedRanker.save; required when ranker == "learned"
+    signatureRankerPath: str | None = None  # None = the model shipped with the engine
 
     weights: dict[str, float] = Field(default_factory=lambda: dict(DEFAULT_WEIGHTS))
     workspace: WorkspaceConfig = Field(default_factory=WorkspaceConfig)
