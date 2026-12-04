@@ -129,8 +129,8 @@ Tests: `make test`, `make test-integration` (needs PostgreSQL) and `make lint ty
 - The end-to-end comparison uses 36 cases from one application. The ranker alone was also scored on two other systems.
 - Every benchmark case comes with the fault start time. I checked a one-minute error; larger errors are untested.
 - I compared against BARO's scoring step, which I reimplemented from its description on the same metric windows, not
-  the authors' code and without their preprocessing. It reached top-1 of 0.22 on Online Boutique and 0.03 on Sock Shop,
-  so treat it as a rough baseline and not as a measure of the published method.
+  the authors' code and without their preprocessing. It reached top-1 of 0.22 on Online Boutique, 0.03 on Sock Shop and 0.30 on Train Ticket (against
+  0.94, 0.97 and 0.76 for the signature ranker), so treat it as a rough baseline and not as a measure of the published method.
 - The signature ranker doesn't carry over to the lab. On 12 runs of the lab's six faults it put the true cause first 6
   times, against 7 for the heuristic ranker the API and dashboard use, and found it in the top three 10 times against
   12. The ranker learned from the benchmark's metric names and fault types, and the lab's services are different. The
