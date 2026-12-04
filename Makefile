@@ -48,7 +48,7 @@ benchmark-quick:
 	$(UV) python -m evaluations.experiments.run --suite quick
 
 benchmark:
-	$(UV) python -m evaluations.experiments.run --suite full
+	$(UV) python -m evaluations.experiments.run --suite standard
 
 lint:
 	$(UV) ruff check .
