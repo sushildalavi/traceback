@@ -106,7 +106,7 @@ class Worker:
                 sink,
                 PgCheckpointStore(self.investigations),
                 InvestigationBudget.model_validate(inv.budget),
-                EngineConfig(repoRoot=self.settings.sourceRepoRoot or None),
+                EngineConfig(repoRoot=self.settings.sourceRepoRoot or None, ranker=self.settings.engineRanker),
             )
             if state.stage == InvestigationStage.cancelled:
                 await self.jobs.finish(investigationId, self.workerId, "cancelled")

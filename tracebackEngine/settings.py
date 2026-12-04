@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -46,6 +47,7 @@ class Settings(BaseSettings):
     artifactDir: str = "artifacts"
     groundTruthDir: str = "artifacts/groundTruth"  # written by the lab; only the lab-comparison endpoint reads it
     evaluationResultsDir: str = "evaluations/results"
+    engineRanker: Literal["heuristic", "signature"] = "heuristic"  # which ranker the worker orders suspects with
     maxConcurrentInvestigations: int = 1
     jobLeaseSeconds: int = 60
     # inspectSourceCode is disabled unless this is set. Lab service code contains fault hooks, so never point
