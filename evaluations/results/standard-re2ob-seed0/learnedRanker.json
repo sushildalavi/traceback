@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "featureNames": [
+    "anomalySeverity",
+    "temporalPrecedence",
+    "reachability",
+    "errorPropagation",
+    "logEvidence",
+    "traceEvidence",
+    "contradictions",
+    "changeEvents",
+    "dataCompleteness"
+  ],
+  "coefficients": {
+    "anomalySeverity": 2.883269278510086,
+    "temporalPrecedence": 0.9436620875834764,
+    "reachability": 2.489798818863156,
+    "errorPropagation": 0.0,
+    "logEvidence": -0.08979526231217518,
+    "traceEvidence": 1.514092688030088,
+    "contradictions": -1.5217722902089676,
+    "changeEvents": 0.0,
+    "dataCompleteness": 3.062854970217442
+  },
+  "intercept": -6.136176579634095,
+  "trainedCases": 36,
+  "regularization": 1.0
+}
