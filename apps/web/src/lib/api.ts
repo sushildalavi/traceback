@@ -1,5 +1,5 @@
 import type {
-  EvaluationRun, Evidence, Hypothesis, Incident, InvestigationState, InvestigationSummary, LabStatus, MetricPoint,
+  EvaluationRun, Evidence, Hypothesis, Incident, InvestigationState, InvestigationSummary, LabStatus, MetricPoint, RankerRun,
   Overview, Page, Topology,
 } from './types'
 
@@ -66,4 +66,5 @@ export const api = {
     reset: () => post<unknown>('/api/v1/lab/reset'),
   },
   evaluations: () => request<EvaluationRun[]>('/api/v1/evaluations'),
+  rankerRuns: () => request<RankerRun[]>('/api/v1/evaluations/rankers'),
 }

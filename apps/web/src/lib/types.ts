@@ -168,6 +168,21 @@ export interface LabRun { runId: string; scenarioId: string; phase: 'resetting' 
 export interface LabScenario { id: string; title: string; description: string }
 export interface LabStatus { enabled: boolean; reachable: boolean; scenarios: LabScenario[]; run: LabRun | null; note: string | null }
 
+export interface RankerRun {
+  kind: 'ranker' | 'agent'
+  suite: string
+  split: string
+  variant: string
+  cases: number
+  top1: number
+  top3?: number
+  mrr?: number
+  top1Interval?: [number, number] | null
+  abstention?: number
+  selectiveAccuracy?: number
+  rankerTop1?: number
+}
+
 export interface EvaluationRun {
   runId: string
   suite: string

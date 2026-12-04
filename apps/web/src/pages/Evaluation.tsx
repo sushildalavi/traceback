@@ -16,6 +16,36 @@ const METRICS: { key: string; label: string; pct?: boolean }[] = [
 
 const cell = (v: number | null | undefined, pct?: boolean) => (v == null ? '—' : pct ? `${(v * 100).toFixed(1)}%` : v >= 100 ? v.toFixed(0) : v.toFixed(3))
 
+const pct = (v?: number) => (v === undefined ? '—' : `${(v * 100).toFixed(1)}%`)
+
+function RankerRuns() {
+  const q = useQuery({ queryKey: ['rankerRuns'], queryFn: api.rankerRuns })
+  if (!q.data?.length) return null
+  return (
+    <Panel title="Ranker and agent runs">
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader><TableRow><TableHead className="pl-3.5">Method</TableHead><TableHead>Suite</TableHead><TableHead>Setting</TableHead><TableHead className="text-right">n</TableHead><TableHead className="text-right">Top-1</TableHead><TableHead className="text-right">95% interval</TableHead><TableHead className="text-right">Top-3</TableHead><TableHead className="text-right">Abstained</TableHead></TableRow></TableHeader>
+          <TableBody>
+            {q.data.map((r) => (
+              <TableRow key={`${r.kind}-${r.suite}-${r.split}-${r.variant}`}>
+                <TableCell className="pl-3.5 font-medium">{r.kind === 'ranker' ? 'Signature ranker' : 'LangGraph agent'}</TableCell>
+                <TableCell><Mono>{r.suite}</Mono> <span className="text-muted-foreground">{r.split}</span></TableCell>
+                <TableCell>{r.variant}</TableCell>
+                <TableCell className="tabular text-right">{r.cases}</TableCell>
+                <TableCell className="tabular text-right">{pct(r.top1)}</TableCell>
+                <TableCell className="tabular text-right">{r.top1Interval ? `${pct(r.top1Interval[0])} to ${pct(r.top1Interval[1])}` : '—'}</TableCell>
+                <TableCell className="tabular text-right">{pct(r.top3)}</TableCell>
+                <TableCell className="tabular text-right">{pct(r.abstention)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </Panel>
+  )
+}
+
 export function Evaluation() {
   const runs = useQuery({ queryKey: ['evaluations'], queryFn: api.evaluations })
   const [runId, setRunId] = useState<string>()
@@ -35,6 +65,7 @@ export function Evaluation() {
       {runs.isLoading && <Loading />}
       {runs.error && <ErrorState error={runs.error} retry={() => runs.refetch()} />}
       {runs.data?.length === 0 && <EmptyState title="No benchmark runs yet" hint="Run `make benchmark-quick` to produce results. Nothing is shown until an experiment has actually completed." />}
+      <div className="px-6 pt-6"><RankerRuns /></div>
       {run && (
         <div className="space-y-4 p-6">
           <div className="flex flex-wrap items-center gap-4">
