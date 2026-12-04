@@ -85,6 +85,19 @@ services:
       resources:
         limits: { memory: 128M }
 
+  n8n:
+    image: ${TRACEBACK_N8N_IMAGE:-n8nio/n8n:latest}
+    profiles: ["automation"]
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - tracebackN8n:/home/node/.n8n
+      - ./infrastructure/n8n:/workflows:ro
+    deploy:
+      resources:
+        limits: { memory: 768M }
+
 volumes:
+  tracebackN8n:
   tracebackPg:
   tracebackArtifacts:
