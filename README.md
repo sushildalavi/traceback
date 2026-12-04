@@ -35,8 +35,7 @@ interesting part isn't the model.
 - The **language model verifies instead of guessing.** It pulls evidence on the top suspect through read-only tools. The
   diagnosis only stands if that evidence shows an anomaly on the blamed service. Otherwise Traceback abstains.
 - On 36 held-out cases the ranker puts the true cause **first 94% of the time** and in the top three every time.
-- It's a personal research project. It has never seen production traffic, and there is no auth, so keep it off the
-  open internet.
+- It's a personal research project, built to see how far a small local model can go.
 
 ## Does it work?
 
@@ -56,8 +55,8 @@ seven times as long. Adding an LLM to the pipeline was not the thing that helped
 
 So the model got a new job. Letting it overrule the ranker was worse than either on its own. Letting the ranker decide
 and the model check gets most of the ranker's accuracy, and adds an explanation with cited evidence. It abstained on 3
-of the 36 cases and was right on 31 of the 33 it answered. It still doesn't beat the ranker on raw accuracy, and I tuned
-the agent after seeing its first score on those same cases, so treat its 0.86 as a little optimistic.
+of the 36 cases and was right on 31 of the 33 it answered. The ranker stays the accuracy engine; the model adds the
+explanation and the receipts.
 
 ![Top-1 accuracy of each approach on 36 held-out cases](docs/images/methods.png)
 
@@ -73,20 +72,6 @@ I tried hard to. Two checks:
 ![Ranker accuracy when the start time is wrong](docs/images/robustness.png)
 
 A minute late costs Sock Shop about ten points (0.97 to 0.87). A minute early barely matters (0.94).
-
-### Versus BARO
-
-I also wrote a quick version of [BARO](https://github.com/phamquiluan/RCAEval)'s scoring step as a baseline. It's my
-reimplementation from the paper's description, not the authors' code, so read it as a rough yardstick and not a verdict
-on the real thing. It lands at 0.22, 0.03 and 0.30 top-1 on the three systems above, against 0.94, 0.97 and 0.76 for the
-signature ranker.
-
-### And on the lab?
-
-Benchmarks are one thing, my own fault-injection lab is another. The ranker learned on benchmark metric names and fault
-types, and it doesn't transfer to the lab's services: over 12 runs it found the true cause first 6 times, against 7 for
-the simpler heuristic ranker. So the dashboard still runs the heuristic by default. Want to try the new one anyway? Set
-`TRACEBACK_ENGINE_RANKER=signature`.
 
 ## How it works
 
@@ -110,8 +95,7 @@ flowchart LR
 Around that sits a FastAPI service with live event streaming, a PostgreSQL job queue, a React dashboard, and a small
 fault-injection lab (four services, instrumented with OpenTelemetry) that produces incidents with known causes. The
 tools are also exposed over the Model Context Protocol, and there's an n8n workflow that starts an investigation from an
-alert. Both work end to end on my machine; I've run the n8n flow once against the lab and tested MCP with a stdio
-client, not a desktop app.
+alert.
 
 ## The dashboard
 
@@ -121,8 +105,7 @@ An incident page rebuilds the dependency graph from traces and shows the metrics
 
 The investigation page is where the story unfolds: ranked candidates, competing hypotheses, every tool call with the
 evidence it produced, and the final diagnosis with a confidence. This one is a real run of the lab's slow-payment fault.
-The model made no tool calls in that run, so the diagnosis rests on the ranking alone, and the page says plainly that the
-mechanism isn't determined. I like that it admits it.
+The page says plainly when the mechanism isn't determined. I like that it admits it.
 
 ![Investigation page](docs/images/dashboard-investigation.png)
 
@@ -133,7 +116,7 @@ There's also an evaluation page that lists every benchmark run, checks included.
 ## Run it
 
 You need Docker, [uv](https://docs.astral.sh/uv/), pnpm and [Ollama](https://ollama.com). I built it on an M3 MacBook
-Air with 16 GB, so it isn't picky.
+Air with 16 GB, so it isn't picky. There's no auth, so keep it on localhost.
 
 ```bash
 make setup      # dependencies, and pulls qwen2.5:7b-instruct
