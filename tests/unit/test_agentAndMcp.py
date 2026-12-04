@@ -11,7 +11,7 @@ from langchain_core.runnables import RunnableLambda
 
 from apps.mcp.server import RANK_TOOL, buildServer, callTool, toolList
 from evaluations.adapters.rcaeval import loadCase
-from tracebackEngine.agent.graph import Verdict, buildAgent
+from tracebackEngine.agent.graph import MAX_CALLS_PER_TURN, Verdict, buildAgent
 from tracebackEngine.diagnosticTools.registry import defaultRegistry
 from tracebackEngine.diagnosticTools.workspace import Workspace
 from tracebackEngine.ingestion.recorded import RecordedTelemetrySource
@@ -69,9 +69,27 @@ async def test_agent_stops_at_the_step_limit(workspace):
     assert len(state["toolCalls"]) == 2
 
 
+async def test_agent_diagnoses_with_cited_anomalous_evidence(workspace):
+    result = await defaultRegistry().execute(workspace, "getAnomalousMetrics", {})
+    cited = next(e.evidenceId for e in result.evidence if e.service == "pay")
+    call = AIMessage(content="", tool_calls=[{"name": "getAnomalousMetrics", "args": {}, "id": "1"}])
+    verdict = Verdict(service="pay", mechanism="cpu", evidenceIds=[cited])
+    state = await buildAgent(workspace, model(verdict, call, AIMessage(content="done"))).ainvoke({})
+    assert state["outcome"] == "diagnosed" and state["reason"] == ""
+    assert state["maxPromptTokens"] == 900
+
+
 async def test_agent_marks_an_unparseable_verdict_invalid(workspace):
     state = await buildAgent(workspace, model(None, AIMessage(content="done"))).ainvoke({})
     assert state["outcome"] == "invalid" and "not json" in state["reason"]
+
+
+async def test_agent_replies_to_calls_over_the_per_turn_cap(workspace):
+    ids = [str(i) for i in range(MAX_CALLS_PER_TURN + 2)]
+    calls = AIMessage(content="", tool_calls=[{"name": "getAnomalousMetrics", "args": {}, "id": i} for i in ids])
+    state = await buildAgent(workspace, model(None, calls, AIMessage(content="done"))).ainvoke({})
+    assert len(state["toolCalls"]) == MAX_CALLS_PER_TURN
+    assert [m.tool_call_id for m in state["messages"] if m.type == "tool"] == ids
 
 
 async def test_mcp_lists_and_calls_read_only_tools(workspace):
