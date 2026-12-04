@@ -15,7 +15,8 @@ lab) and Ollama with the model pulled. On a 16 GB machine export `TRACEBACK_LLM_
    incident.
 6. **Investigate.** Open the incident, Start investigation. The workspace streams events over SSE; refresh the page
    mid-run and the history is replayed from the persisted log.
-7. **Competing hypotheses.** Each candidate service gets a hypothesis; scores change as tools return evidence.
+7. **Competing hypotheses.** The model proposes up to four competing hypotheses about ranked candidates; scores
+   change as tools return evidence.
    Expand a ranked candidate to see the per-feature contributions behind its score.
 8. **Tool execution.** The Actions tab lists each diagnostic call with its arguments, justification, result summary
    and the evidence records it produced. Duplicate calls are rejected.
