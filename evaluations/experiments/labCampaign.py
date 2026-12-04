@@ -60,8 +60,10 @@ async def oneRun(client: httpx.AsyncClient, scenarioId: str, settings: Settings)
         window = TimeWindow(start=end - timedelta(minutes=5), end=end)
         incidents: list[IncidentRecord] = await detectIncidents(source, window)
         ranked: dict[str, list[str]] = {}
+        features: dict[str, list[float]] = {}
         if incidents:
             ws = await Workspace.load(source, incidents[0])
+            features = signatureFeatures(ws)
             ranked["heuristic"] = [c.service for c in rankCandidates(ws, EngineConfig().weights, True)]
             ranked["signature"] = [c.service for c in SignatureRanker.load(DEFAULT_MODEL).rank(signatureFeatures(ws))]
     finally:
@@ -75,6 +77,7 @@ async def oneRun(client: httpx.AsyncClient, scenarioId: str, settings: Settings)
         "incidents": len(incidents),
         "ranks": {m: scoring.rankOf(order, primary["service"]) for m, order in ranked.items()},
         "orders": ranked,
+        "features": features,
     }
 
 
