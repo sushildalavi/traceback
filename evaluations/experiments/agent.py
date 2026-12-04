@@ -4,7 +4,8 @@
     uv run --extra agent python -m evaluations.experiments.agent --suite RE2-OB --split test --limit 1
 
 Labels are read only after every case has run. A run with `--limit` is a smoke test and is not saved.
-Each finished case is appended to a `.partial.jsonl` file, so an interrupted run keeps what it did.
+Each finished case is appended to a `.partial.jsonl` file. `--resume` keeps those rows and runs only the
+missing or errored cases; without it the run starts over. Resume only with the same code and model.
 A case that raises or exceeds the time limit is recorded as `error` and counts as wrong.
 An unparseable model verdict is recorded as `invalid`, not as an abstention, and also counts as wrong.
 """
@@ -83,6 +84,14 @@ async def tryCase(caseDir: Path, caseId: str, model: ChatOllama, limitSeconds: f
         }
 
 
+def finishedRows(partial: Path, caseIds: list[str]) -> dict[str, dict[str, Any]]:
+    """Rows of an interrupted run worth keeping: known cases that did not end in an error."""
+    if not partial.exists():
+        return {}
+    rows = [json.loads(line) for line in partial.read_text().splitlines() if line.strip()]
+    return {r["caseId"]: r for r in rows if r["caseId"] in caseIds and r["outcome"] != "error"}
+
+
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--suite", required=True)
@@ -90,6 +99,7 @@ async def main() -> None:
     parser.add_argument("--limit", type=int, help="run only the first N cases and save nothing")
     parser.add_argument("--model", default=os.environ.get("TRACEBACK_LLM_MODEL", "qwen2.5:7b-instruct"))
     parser.add_argument("--caseTimeoutSeconds", type=float, default=900)
+    parser.add_argument("--resume", action="store_true", help="keep finished cases from an interrupted run")
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be at least 1")
@@ -102,12 +112,14 @@ async def main() -> None:
     model = ChatOllama(
         model=args.model, temperature=0, seed=0, num_ctx=8192, num_predict=1024, client_kwargs={"timeout": 300}
     )
-    rows = []
     out = Path("evaluations/results") / f"agent-{slug}-{args.split}.json"
     partial = out.with_suffix(".partial.jsonl")
+    done = finishedRows(partial, caseIds) if args.resume and not args.limit else {}
     if not args.limit:
-        partial.write_text("")
-    for position, caseId in enumerate(caseIds[: args.limit], 1):
+        partial.write_text("".join(json.dumps(r) + "\n" for r in done.values()))
+    rows = list(done.values())
+    pending = [c for c in caseIds[: args.limit] if c not in done]
+    for position, caseId in enumerate(pending, len(done) + 1):
         caseDir = Path("evaluations/datasets/raw") / slug / caseId
         row = await tryCase(caseDir, caseId, model, args.caseTimeoutSeconds)
         rows.append(row)
