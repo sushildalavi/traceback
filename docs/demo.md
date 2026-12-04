@@ -29,4 +29,5 @@ lab) and Ollama with the model pulled. On a 16 GB machine export `TRACEBACK_LLM_
 12. **Benchmarks.** Evaluation page: measured results with denominators, baselines and ablations.
 13. **Reset.** Laboratory, "Cancel run and reset" (or `make reset-demo`). `make down` stops everything.
 
-No Docker or no GPU memory to spare? `make seed-recorded` and browse the recorded incidents; start `make dev` first.
+No Docker or no GPU memory to spare? `make seed-recorded` and browse incidents you exported earlier (see the
+README); start `make dev` first.
