@@ -57,6 +57,11 @@ async def main() -> None:
         help="move the assumed incident start away from the true injection time (positive = detected late)",
     )
     parser.add_argument("--placebo", action="store_true", help="rank a window that ends before the fault starts")
+    parser.add_argument(
+        "--metricsOnly",
+        action="store_true",
+        help="load metrics only and score the two metric rankers; much faster, same scores for them",
+    )
     args = parser.parse_args()
     slug = "rcaeval-" + args.suite.lower().replace("-", "")
     prepared = Path("evaluations/datasets/prepared") / slug
@@ -66,6 +71,7 @@ async def main() -> None:
     ranker = SignatureRanker.load(DEFAULT_MODEL)
     suffix = f"-offset{args.startOffsetSeconds:+.0f}s" if args.startOffsetSeconds else ""
     suffix += "-placebo" if args.placebo else ""
+    suffix += "-metrics" if args.metricsOnly else ""
     out = Path("evaluations/results") / f"rankers-{slug}-{args.split}{suffix}.json"
     partial = out.with_suffix(".partial.jsonl")
     saved = {}
@@ -74,7 +80,9 @@ async def main() -> None:
     for position, caseId in enumerate(caseIds, 1):
         if caseId in saved:
             continue
-        snapshot, incident = loadCase(Path("evaluations/datasets/raw") / slug / caseId, caseId)
+        snapshot, incident = loadCase(
+            Path("evaluations/datasets/raw") / slug / caseId, caseId, metricsOnly=args.metricsOnly
+        )
         if args.startOffsetSeconds:
             window = incident.window
             shifted = TimeWindow.fromEpoch(window.startEpoch + args.startOffsetSeconds, window.endEpoch)
@@ -85,11 +93,12 @@ async def main() -> None:
             incident = incident.model_copy(update={"window": healthy})
         ws = await Workspace.load(RecordedTelemetrySource(snapshot), incident)
         orders = {
-            "statisticalAnomalyRanking": statisticalOnly(caseId, ws).ranking,
-            "statisticalGraphRanking": statisticalGraph(caseId, ws).ranking,
             "maxShift": maxShift(ws),
             "signatureRanking": [c.service for c in ranker.rank(signatureFeatures(ws))],
         }
+        if not args.metricsOnly:  # these two also read traces and logs
+            orders["statisticalAnomalyRanking"] = statisticalOnly(caseId, ws).ranking
+            orders["statisticalGraphRanking"] = statisticalGraph(caseId, ws).ranking
         gold = labels[caseId].rootCauseService
         saved[caseId] = {method: scoring.rankOf(order, gold) for method, order in orders.items()}
         with partial.open("a") as handle:
@@ -109,6 +118,7 @@ async def main() -> None:
                 "cases": len(caseIds),
                 "startOffsetSeconds": args.startOffsetSeconds,
                 "placebo": args.placebo,
+                "metricsOnly": args.metricsOnly,
                 "revision": manifest["revision"],
                 "results": results,
             },

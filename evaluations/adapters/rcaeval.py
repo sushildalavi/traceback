@@ -124,7 +124,7 @@ def _logs(frame: pd.DataFrame, known: set[str], maxLogs: int, seed: int) -> tupl
 
 
 def loadCase(
-    caseDir: Path, caseId: str, *, maxSpans: int = 20000, maxLogs: int = 20000, seed: int = 0
+    caseDir: Path, caseId: str, *, maxSpans: int = 20000, maxLogs: int = 20000, seed: int = 0, metricsOnly: bool = False
 ) -> tuple[TelemetrySnapshot, IncidentRecord]:
     notes = ["RCAEval case; log severity is a keyword heuristic; trace error status is not provided by the dataset"]
     metrics: list[MetricSeries] = []
@@ -136,12 +136,12 @@ def loadCase(
     else:
         notes.append("metrics not provided for this case")
     known = {m.service for m in metrics}
-    if (caseDir / "traces.parquet").exists():
+    if not metricsOnly and (caseDir / "traces.parquet").exists():
         spans, note = _spans(pd.read_parquet(caseDir / "traces.parquet"), known, maxSpans, seed)
         notes += [note] if note else []
     else:
         notes.append("traces not provided for this case")
-    if (caseDir / "logs.parquet").exists():
+    if not metricsOnly and (caseDir / "logs.parquet").exists():
         logs, note = _logs(pd.read_parquet(caseDir / "logs.parquet"), known, maxLogs, seed)
         notes += [note] if note else []
     else:
