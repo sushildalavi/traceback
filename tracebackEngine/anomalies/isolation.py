@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from sklearn.ensemble import IsolationForest
 
 from tracebackEngine.anomalies.config import DetectionConfig
 from tracebackEngine.anomalies.scoring import categorizeMetric
@@ -62,6 +61,8 @@ def assessService(
     if int(testRows.sum()) < config.minTestPoints:
         result.limitation = "too few incident-window samples"
         return result
+
+    from sklearn.ensemble import IsolationForest  # imported here: it adds about a second to every process start
 
     forest = IsolationForest(n_estimators=200, random_state=0, contamination="auto")
     forest.fit(matrix[inBaseline])
