@@ -1,4 +1,4 @@
-<h1 align="center">🔎 Traceback</h1>
+<h1 align="center">Traceback</h1>
 
 <p align="center">
   <b>Who actually broke prod? A local, evidence-backed root-cause investigator for microservices.</b><br>
