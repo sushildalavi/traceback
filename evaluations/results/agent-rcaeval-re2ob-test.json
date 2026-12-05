@@ -5,16 +5,16 @@
   "revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
   "summary": {
     "cases": 36,
-    "diagnosed": 33,
-    "correct": 31,
-    "top1": 0.8611111111111112,
+    "diagnosed": 35,
+    "correct": 33,
+    "top1": 0.9166666666666666,
     "errors": 0,
     "invalid": 0,
-    "abstention": 0.08333333333333333,
-    "selectiveAccuracy": 0.9393939393939394,
+    "abstention": 0.027777777777777776,
+    "selectiveAccuracy": 0.9428571428571428,
     "rankerTop1": 0.9444444444444444,
-    "medianSeconds": 72.55,
-    "meanToolCalls": 5.777777777777778
+    "medianSeconds": 124.4,
+    "meanToolCalls": 6.083333333333333
   },
   "rows": [
     {
@@ -29,26 +29,29 @@
         "getAnomalousMetrics",
         "getAnomalousMetrics",
         "getAnomalousMetrics",
-        "getAnomalousMetrics"
+        "getFailedTraces",
+        "getFailedTraces"
       ],
-      "maxPromptTokens": 1920,
-      "seconds": 49.5
+      "maxPromptTokens": 1830,
+      "seconds": 37.1
     },
     {
       "caseId": "case_09dda8d278",
-      "outcome": "diagnosed",
-      "reason": "",
+      "outcome": "abstained",
+      "reason": "cited evidence that was never collected",
       "service": "recommendationservice",
       "rankerTop": "recommendationservice",
       "toolCalls": [
         "getAnomalousMetrics",
         "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics"
+        "getServiceMetrics",
+        "getServiceMetrics",
+        "getServiceMetrics",
+        "compareTimeWindows",
+        "searchLogTemplates"
       ],
-      "maxPromptTokens": 1705,
-      "seconds": 69.6
+      "maxPromptTokens": 3490,
+      "seconds": 96.1
     },
     {
       "caseId": "case_1795331229",
@@ -57,30 +60,32 @@
       "service": "checkoutservice",
       "rankerTop": "checkoutservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "compareTimeWindows",
+        "compareTimeWindows"
       ],
-      "maxPromptTokens": 3267,
-      "seconds": 102.2
+      "maxPromptTokens": 2777,
+      "seconds": 125.5
     },
     {
       "caseId": "case_29af1ec93e",
-      "outcome": "abstained",
-      "reason": "no cited evidence shows an anomaly on recommendationservice",
+      "outcome": "diagnosed",
+      "reason": "",
       "service": "recommendationservice",
       "rankerTop": "recommendationservice",
       "toolCalls": [
-        "getServiceMetrics",
         "getAnomalousMetrics",
-        "compareTimeWindows",
-        "getFailedTraces",
-        "getDependencyGraph",
-        "getServiceDependencies"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 2606,
-      "seconds": 64.2
+      "maxPromptTokens": 2971,
+      "seconds": 175.5
     },
     {
       "caseId": "case_36c52e83fd",
@@ -91,30 +96,30 @@
       "toolCalls": [
         "getAnomalousMetrics",
         "getAnomalousMetrics",
+        "getDependencyGraph",
         "compareTimeWindows",
-        "compareTimeWindows",
-        "searchLogTemplates",
-        "getDependencyGraph"
+        "getFailedTraces",
+        "searchLogTemplates"
       ],
-      "maxPromptTokens": 2632,
-      "seconds": 100.4
+      "maxPromptTokens": 2101,
+      "seconds": 119.1
     },
     {
       "caseId": "case_3d786bb441",
-      "outcome": "abstained",
-      "reason": "no cited evidence shows an anomaly on emailservice",
+      "outcome": "diagnosed",
+      "reason": "",
       "service": "emailservice",
       "rankerTop": "emailservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "compareTimeWindows",
-        "compareTimeWindows"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getFailedTraces"
       ],
-      "maxPromptTokens": 3554,
-      "seconds": 93.6
+      "maxPromptTokens": 1813,
+      "seconds": 95.2
     },
     {
       "caseId": "case_43a2b3b4d1",
@@ -123,15 +128,14 @@
       "service": "productcatalogservice",
       "rankerTop": "productcatalogservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "searchLogTemplates"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 3841,
-      "seconds": 134.0
+      "maxPromptTokens": 1856,
+      "seconds": 87.4
     },
     {
       "caseId": "case_635d52b494",
@@ -140,15 +144,16 @@
       "service": "checkoutservice",
       "rankerTop": "checkoutservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "searchLogTemplates"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getDependencyGraph",
+        "getFailedTraces"
       ],
-      "maxPromptTokens": 3805,
-      "seconds": 99.4
+      "maxPromptTokens": 2272,
+      "seconds": 102.4
     },
     {
       "caseId": "case_656895bcf1",
@@ -157,15 +162,16 @@
       "service": "productcatalogservice",
       "rankerTop": "productcatalogservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "compareTimeWindows"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "compareTimeWindows",
+        "searchLogTemplates"
       ],
-      "maxPromptTokens": 3862,
-      "seconds": 94.1
+      "maxPromptTokens": 2259,
+      "seconds": 114.8
     },
     {
       "caseId": "case_76eb29f608",
@@ -175,14 +181,13 @@
       "rankerTop": "recommendationservice",
       "toolCalls": [
         "getAnomalousMetrics",
-        "getServiceMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics"
+        "searchLogTemplates",
+        "getFailedTraces",
+        "getDependencyGraph",
+        "getTraceDetails"
       ],
-      "maxPromptTokens": 2320,
-      "seconds": 56.4
+      "maxPromptTokens": 2566,
+      "seconds": 135.6
     },
     {
       "caseId": "case_7fc5278a5f",
@@ -191,15 +196,15 @@
       "service": "checkoutservice",
       "rankerTop": "checkoutservice",
       "toolCalls": [
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
         "getServiceMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics",
         "compareTimeWindows",
-        "getFailedTraces",
-        "getDependencyGraph"
+        "compareTimeWindows",
+        "compareTimeWindows"
       ],
-      "maxPromptTokens": 2206,
-      "seconds": 54.6
+      "maxPromptTokens": 2769,
+      "seconds": 134.2
     },
     {
       "caseId": "case_88da911d3e",
@@ -209,14 +214,15 @@
       "rankerTop": "recommendationservice",
       "toolCalls": [
         "getAnomalousMetrics",
-        "getServiceMetrics",
         "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics"
+        "compareTimeWindows",
+        "compareTimeWindows",
+        "getDependencyGraph",
+        "getFailedTraces",
+        "getDeploymentHistory"
       ],
-      "maxPromptTokens": 2222,
-      "seconds": 43.8
+      "maxPromptTokens": 2114,
+      "seconds": 54.0
     },
     {
       "caseId": "case_9480a7906d",
@@ -226,29 +232,30 @@
       "rankerTop": "recommendationservice",
       "toolCalls": [
         "getAnomalousMetrics",
+        "getAnomalousMetrics",
         "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 3599,
-      "seconds": 101.2
+      "maxPromptTokens": 2651,
+      "seconds": 179.2
     },
     {
       "caseId": "case_94a21f1408",
       "outcome": "diagnosed",
       "reason": "",
-      "service": "recommendationservice",
+      "service": "frontend",
       "rankerTop": "frontend",
       "toolCalls": [
-        "getDeploymentHistory",
-        "getServiceDependencies",
         "getAnomalousMetrics",
-        "compareTimeWindows",
-        "getFailedTraces"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 1862,
-      "seconds": 62.9
+      "maxPromptTokens": 1810,
+      "seconds": 136.6
     },
     {
       "caseId": "case_98f6201a22",
@@ -257,15 +264,15 @@
       "service": "currencyservice",
       "rankerTop": "currencyservice",
       "toolCalls": [
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
         "getServiceMetrics",
         "getAnomalousMetrics",
-        "compareTimeWindows",
-        "getFailedTraces",
-        "getDependencyGraph",
-        "getDeploymentHistory"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 2651,
-      "seconds": 64.8
+      "maxPromptTokens": 2769,
+      "seconds": 85.4
     },
     {
       "caseId": "case_9bc45c2d14",
@@ -274,15 +281,14 @@
       "service": "checkoutservice",
       "rankerTop": "checkoutservice",
       "toolCalls": [
-        "getServiceMetrics",
         "getAnomalousMetrics",
         "getAnomalousMetrics",
-        "compareTimeWindows",
-        "getDependencyGraph",
-        "getFailedTraces"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 2822,
-      "seconds": 58.8
+      "maxPromptTokens": 1808,
+      "seconds": 84.5
     },
     {
       "caseId": "case_9f451123c7",
@@ -292,14 +298,13 @@
       "rankerTop": "recommendationservice",
       "toolCalls": [
         "getAnomalousMetrics",
+        "getAnomalousMetrics",
         "getServiceMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics"
+        "getServiceMetrics",
+        "getServiceMetrics"
       ],
-      "maxPromptTokens": 2344,
-      "seconds": 52.7
+      "maxPromptTokens": 3257,
+      "seconds": 134.5
     },
     {
       "caseId": "case_ae4903c63f",
@@ -308,15 +313,16 @@
       "service": "productcatalogservice",
       "rankerTop": "productcatalogservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "compareTimeWindows"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getDependencyGraph",
+        "getFailedTraces"
       ],
-      "maxPromptTokens": 3820,
-      "seconds": 127.8
+      "maxPromptTokens": 3057,
+      "seconds": 238.0
     },
     {
       "caseId": "case_b08c96aa3c",
@@ -325,15 +331,16 @@
       "service": "emailservice",
       "rankerTop": "emailservice",
       "toolCalls": [
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
         "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "compareTimeWindows",
-        "compareTimeWindows"
+        "getDependencyGraph",
+        "getFailedTraces"
       ],
-      "maxPromptTokens": 3350,
-      "seconds": 82.2
+      "maxPromptTokens": 2980,
+      "seconds": 174.9
     },
     {
       "caseId": "case_b869926284",
@@ -342,15 +349,15 @@
       "service": "emailservice",
       "rankerTop": "emailservice",
       "toolCalls": [
-        "getServiceMetrics",
         "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getDependencyGraph",
         "compareTimeWindows",
-        "compareTimeWindows",
-        "getFailedTraces",
-        "getDependencyGraph"
+        "searchLogTemplates",
+        "getFailedTraces"
       ],
-      "maxPromptTokens": 2286,
-      "seconds": 54.5
+      "maxPromptTokens": 2418,
+      "seconds": 116.0
     },
     {
       "caseId": "case_b9fc0a5039",
@@ -359,15 +366,14 @@
       "service": "emailservice",
       "rankerTop": "emailservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "searchLogTemplates"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 3829,
-      "seconds": 107.2
+      "maxPromptTokens": 2095,
+      "seconds": 120.1
     },
     {
       "caseId": "case_ba00a1784f",
@@ -376,15 +382,15 @@
       "service": "currencyservice",
       "rankerTop": "currencyservice",
       "toolCalls": [
+        "getAnomalousMetrics",
+        "getServiceDependencies",
         "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "searchLogTemplates"
+        "searchLogTemplates",
+        "getFailedTraces",
+        "getTraceDetails"
       ],
-      "maxPromptTokens": 3857,
-      "seconds": 103.5
+      "maxPromptTokens": 3109,
+      "seconds": 211.2
     },
     {
       "caseId": "case_c13d8ba95d",
@@ -395,14 +401,14 @@
       "toolCalls": [
         "getAnomalousMetrics",
         "getAnomalousMetrics",
+        "getServiceMetrics",
         "compareTimeWindows",
         "compareTimeWindows",
-        "searchLogTemplates",
-        "getFailedTraces",
-        "getDependencyGraph"
+        "compareTimeWindows",
+        "compareTimeWindows"
       ],
-      "maxPromptTokens": 3115,
-      "seconds": 163.8
+      "maxPromptTokens": 2739,
+      "seconds": 152.6
     },
     {
       "caseId": "case_c6910d3545",
@@ -411,15 +417,14 @@
       "service": "productcatalogservice",
       "rankerTop": "productcatalogservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getFailedTraces"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 3864,
-      "seconds": 103.9
+      "maxPromptTokens": 2058,
+      "seconds": 180.5
     },
     {
       "caseId": "case_c803697402",
@@ -428,14 +433,14 @@
       "service": "productcatalogservice",
       "rankerTop": "productcatalogservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 3860,
-      "seconds": 122.0
+      "maxPromptTokens": 1953,
+      "seconds": 151.6
     },
     {
       "caseId": "case_c8677461c3",
@@ -446,13 +451,14 @@
       "toolCalls": [
         "getAnomalousMetrics",
         "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getAnomalousMetrics",
-        "getDependencyGraph"
+        "compareTimeWindows",
+        "compareTimeWindows",
+        "getDependencyGraph",
+        "getFailedTraces",
+        "searchLogTemplates"
       ],
-      "maxPromptTokens": 1709,
-      "seconds": 60.4
+      "maxPromptTokens": 2119,
+      "seconds": 99.7
     },
     {
       "caseId": "case_c88b3e5867",
@@ -461,14 +467,16 @@
       "service": "productcatalogservice",
       "rankerTop": "productcatalogservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "compareTimeWindows",
+        "compareTimeWindows"
       ],
-      "maxPromptTokens": 3818,
-      "seconds": 89.9
+      "maxPromptTokens": 2810,
+      "seconds": 187.1
     },
     {
       "caseId": "case_caf6a6d324",
@@ -477,15 +485,16 @@
       "service": "recommendationservice",
       "rankerTop": "recommendationservice",
       "toolCalls": [
-        "getServiceMetrics",
         "getAnomalousMetrics",
-        "compareTimeWindows",
-        "compareTimeWindows",
+        "getAnomalousMetrics",
+        "getDependencyGraph",
+        "getFailedTraces",
         "searchLogTemplates",
-        "getFailedTraces"
+        "getTraceDetails",
+        "getServiceMetrics"
       ],
-      "maxPromptTokens": 2974,
-      "seconds": 100.2
+      "maxPromptTokens": 3443,
+      "seconds": 243.4
     },
     {
       "caseId": "case_ccd72ff820",
@@ -494,15 +503,16 @@
       "service": "checkoutservice",
       "rankerTop": "checkoutservice",
       "toolCalls": [
-        "getServiceMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
         "getAnomalousMetrics",
         "getAnomalousMetrics",
         "compareTimeWindows",
-        "getFailedTraces",
         "getDependencyGraph"
       ],
-      "maxPromptTokens": 2318,
-      "seconds": 46.4
+      "maxPromptTokens": 2029,
+      "seconds": 118.0
     },
     {
       "caseId": "case_cd8d9ddd0e",
@@ -511,14 +521,14 @@
       "service": "checkoutservice",
       "rankerTop": "checkoutservice",
       "toolCalls": [
-        "getServiceMetrics",
         "getAnomalousMetrics",
-        "getFailedTraces",
-        "getDependencyGraph",
-        "compareTimeWindows"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 2586,
-      "seconds": 71.5
+      "maxPromptTokens": 1849,
+      "seconds": 132.4
     },
     {
       "caseId": "case_cf7594c00f",
@@ -527,15 +537,14 @@
       "service": "checkoutservice",
       "rankerTop": "checkoutservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "searchLogTemplates"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 3818,
-      "seconds": 98.4
+      "maxPromptTokens": 1817,
+      "seconds": 146.5
     },
     {
       "caseId": "case_d72111700c",
@@ -544,15 +553,16 @@
       "service": "productcatalogservice",
       "rankerTop": "productcatalogservice",
       "toolCalls": [
-        "getServiceMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
         "getAnomalousMetrics",
         "compareTimeWindows",
-        "searchLogTemplates",
-        "getFailedTraces",
-        "getServiceDependencies"
+        "compareTimeWindows"
       ],
-      "maxPromptTokens": 2125,
-      "seconds": 67.6
+      "maxPromptTokens": 2420,
+      "seconds": 135.7
     },
     {
       "caseId": "case_d9ee9c3713",
@@ -561,15 +571,16 @@
       "service": "emailservice",
       "rankerTop": "emailservice",
       "toolCalls": [
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "getServiceMetrics",
-        "compareTimeWindows",
-        "compareTimeWindows"
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getDependencyGraph",
+        "getFailedTraces",
+        "getServiceConfiguration"
       ],
-      "maxPromptTokens": 3278,
-      "seconds": 57.3
+      "maxPromptTokens": 2383,
+      "seconds": 120.5
     },
     {
       "caseId": "case_dad6957399",
@@ -578,15 +589,14 @@
       "service": "productcatalogservice",
       "rankerTop": "productcatalogservice",
       "toolCalls": [
-        "getServiceMetrics",
         "getAnomalousMetrics",
-        "compareTimeWindows",
-        "compareTimeWindows",
+        "getAnomalousMetrics",
         "getDependencyGraph",
-        "getFailedTraces"
+        "compareTimeWindows",
+        "compareTimeWindows"
       ],
-      "maxPromptTokens": 2522,
-      "seconds": 44.0
+      "maxPromptTokens": 1975,
+      "seconds": 100.6
     },
     {
       "caseId": "case_dbfc969d0f",
@@ -597,29 +607,30 @@
       "toolCalls": [
         "getAnomalousMetrics",
         "getAnomalousMetrics",
+        "getServiceMetrics",
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getFailedTraces"
+      ],
+      "maxPromptTokens": 2242,
+      "seconds": 123.3
+    },
+    {
+      "caseId": "case_f1ac2dbd2c",
+      "outcome": "diagnosed",
+      "reason": "",
+      "service": "emailservice",
+      "rankerTop": "emailservice",
+      "toolCalls": [
+        "getAnomalousMetrics",
+        "getAnomalousMetrics",
+        "getServiceMetrics",
         "getAnomalousMetrics",
         "getAnomalousMetrics",
         "getAnomalousMetrics"
       ],
-      "maxPromptTokens": 1795,
-      "seconds": 66.8
-    },
-    {
-      "caseId": "case_f1ac2dbd2c",
-      "outcome": "abstained",
-      "reason": "no cited evidence shows an anomaly on emailservice",
-      "service": "emailservice",
-      "rankerTop": "emailservice",
-      "toolCalls": [
-        "getServiceMetrics",
-        "getAnomalousMetrics",
-        "compareTimeWindows",
-        "compareTimeWindows",
-        "searchLogTemplates",
-        "getFailedTraces"
-      ],
-      "maxPromptTokens": 2692,
-      "seconds": 73.6
+      "maxPromptTokens": 2537,
+      "seconds": 118.5
     }
   ]
 }
