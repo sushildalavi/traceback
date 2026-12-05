@@ -29,7 +29,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "http://api:8000/api/v1/incidents/detect?minutes=15",
+        "url": "http://api:8000/api/v1/incidents/detect?minutes=3",
         "options": {
           "timeout": 120000
         }
@@ -76,7 +76,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "=http://api:8000/api/v1/incidents/{{ $json.incidents[0].incidentId }}/investigations",
+        "url": "=http://api:8000/api/v1/incidents/{{ [...$json.incidents].sort((a, b) => b.window.startEpoch - a.window.startEpoch)[0].incidentId }}/investigations",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{}"
